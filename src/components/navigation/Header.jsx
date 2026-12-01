@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X, Search } from "lucide-react";
+import { ChevronDown, Menu, X, Search, UserPlus } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { useLanguage } from "../../context/LanguageContext";
@@ -296,6 +296,32 @@ function Header() {
             animation: none;
           }
         }
+
+        @keyframes accountButtonPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35);
+    opacity: 1;
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0);
+    opacity: 0.94;
+  }
+}
+
+.account-opening-cta {
+  animation: accountButtonPulse 2s ease-in-out infinite;
+}
+
+.account-opening-cta:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-opening-cta {
+    animation: none;
+  }
+}
       `}</style>
 
       {/* UPPER HEADER */}
@@ -456,10 +482,10 @@ function Header() {
         aria-label="News and utility navigation"
         className="relative z-10 bg-[#173E70]/75 text-white shadow-sm backdrop-blur-xl"
       >
-        <div className="mx-auto flex min-h-[50px] max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-[50px] max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-6 md:flex-nowrap md:gap-5 md:py-0 lg:px-8">
           {/* NEWS / NOTICE LABEL */}
 
-          <div className="flex shrink-0 items-center gap-2 border-r border-white/30 pr-3 sm:pr-5">
+          <div className="order-2 flex w-full min-w-0 items-center gap-2 border-t border-white/20 pt-2 md:order-1 md:w-auto md:flex-none md:border-t-0 md:pt-0 md:pr-5">
             <span className="text-[10px] font-bold tracking-wider text-[#FF8A80] sm:text-xs">
               {language === "en" ? "NEWS / NOTICE" : "बातम्या / सूचना"}
             </span>
@@ -468,7 +494,7 @@ function Header() {
           {/* CONTINUOUS RIGHT-TO-LEFT NOTICE TICKER */}
 
           <div
-            className="min-w-0 flex-1 overflow-hidden"
+            className="order-2 min-w-0 w-full flex-1 overflow-hidden md:order-1 md:w-auto"
             onMouseEnter={() => setIsAnnouncementPaused(true)}
             onMouseLeave={() => setIsAnnouncementPaused(false)}
             onFocusCapture={() => setIsAnnouncementPaused(true)}
@@ -539,7 +565,28 @@ function Header() {
 
           {/* RIGHT-SIDE CONTROLS */}
 
-          <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:gap-3">
+          <div className="order-1 ml-auto flex w-full shrink-0 items-center justify-between gap-2 md:order-2 md:w-auto md:justify-end md:gap-3">
+            {/* OPEN AN ACCOUNT CTA */}
+
+            <a
+              href="https://tdccnewaccountopening.saavi.co.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="account-opening-cta inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-md border border-white/80 bg-white px-3 py-2 text-xs font-bold leading-tight text-[#173E70] shadow-md transition-all duration-200 hover:bg-[#EAF3F8] hover:text-[#12345E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:gap-2 sm:px-4 sm:text-xs"
+              aria-label={
+                language === "en"
+                  ? "Open a new bank account"
+                  : "नवीन बँक खाते उघडा"
+              }
+              title={language === "en" ? "Open an Account" : "खाते उघडा"}
+            >
+              <UserPlus size={15} className="shrink-0" aria-hidden="true" />
+
+              <span className="whitespace-nowrap">
+                {language === "en" ? "Open an Account" : "खाते उघडा"}
+              </span>
+            </a>
+
             {/* SEARCH TOGGLE */}
 
             <button
@@ -564,7 +611,7 @@ function Header() {
             <button
               type="button"
               onClick={toggleLanguage}
-              className="border-l border-white/30 pl-3 text-sm font-semibold hover:text-[#DDE8FF] sm:pl-4"
+              className="border-l border-white/30 pl-2 text-xs font-semibold hover:text-[#DDE8FF] sm:pl-4 sm:text-sm"
               aria-label={t("changeLanguage")}
             >
               {language === "en" ? "मराठी" : "English"}

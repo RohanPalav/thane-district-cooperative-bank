@@ -1,6 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, MapPin, Phone, Mail, ExternalLink } from "lucide-react";
 
+import { FaInstagram, FaFacebookF, FaYoutube } from "react-icons/fa6";
+
 import { useLanguage } from "../../context/LanguageContext";
 
 import dicgcLogo from "../../assets/homepage/dicgc-logo.jpg";
@@ -41,6 +43,27 @@ const footerLinks = {
   ],
 };
 
+const socialLinks = [
+  {
+    name: "Instagram",
+    url: "https://www.instagram.com/thanepalghardccbank?gwpx=MTZxcTNpYXQ4NDU3Yg==",
+    Icon: FaInstagram,
+    color: "hover:bg-[#E1306C] hover:border-[#E1306C]",
+  },
+  {
+    name: "Facebook",
+    url: "https://www.facebook.com/share/1CntQY5jMn/",
+    Icon: FaFacebookF,
+    color: "hover:bg-[#1877F2] hover:border-[#1877F2]",
+  },
+  {
+    name: "YouTube",
+    url: "https://youtube.com/@tdcc_mbanking5076?si=Hj2W89ClB2LAXPVi",
+    Icon: FaYoutube,
+    color: "hover:bg-[#FF0000] hover:border-[#FF0000]",
+  },
+];
+
 function SiteFooter() {
   const { language } = useLanguage();
   const { pathname } = useLocation();
@@ -53,6 +76,7 @@ function SiteFooter() {
         bankName: "ठाणे जिल्हा मध्यवर्ती सहकारी बँक लिमिटेड",
         quickLinks: "महत्त्वाचे दुवे",
         contactUs: "संपर्क साधा",
+        followUs: "आमच्याशी जोडले जा",
         debitCard:
           "आपले डेबिट कार्ड तात्काळ ब्लॉक किंवा हॉटलिस्ट करण्यासाठी आपल्या नोंदणीकृत मोबाईल क्रमांकावरून 1800229299 या क्रमांकावर कॉल करा.",
         address: "शिवाजी पथ, पी. बी. क्रमांक १९, ठाणे (प.), ४०० ६०१",
@@ -67,6 +91,7 @@ function SiteFooter() {
         bankName: "The Thane District Central Co-operative Bank Ltd.",
         quickLinks: "Quick Links",
         contactUs: "Contact Us",
+        followUs: "Follow Us",
         debitCard:
           "TO BLOCK/HOTLIST YOUR DEBIT CARD IMMEDIATELY PLEASE CALL 1800229299 FROM YOUR REGISTERED MOBILE.",
         address: "Shivaji Path, P. B. No. 19, Thane (W). 400 601",
@@ -225,6 +250,33 @@ function SiteFooter() {
                 >
                   enquiry@thanedcc.bank.in
                 </a>
+              </div>
+            </div>
+
+            {/* Social media links */}
+            <div className="mt-9 border-t border-[#315B7E]/20 pt-6">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-[#173E70]">
+                {content.followUs}
+              </h3>
+
+              <div className="mt-4 flex items-center gap-3">
+                {socialLinks.map(({ name, url, Icon, color }) => (
+                  <a
+                    key={name}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit the bank's ${name} page`}
+                    title={name}
+                    className={`group flex h-11 w-11 items-center justify-center rounded-full border border-[#315B7E]/20 bg-white text-[#263F5B] shadow-sm transition-all duration-200 hover:-translate-y-1 hover:text-white hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245687] ${color}`}
+                  >
+                    <Icon
+                      size={19}
+                      aria-hidden="true"
+                      className="transition-transform duration-200 group-hover:scale-110"
+                    />
+                  </a>
+                ))}
               </div>
             </div>
           </section>
