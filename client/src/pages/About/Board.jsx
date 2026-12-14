@@ -1,6 +1,7 @@
 import { Users, UserRound, Award, Building2 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged } from "../../context/PublicContent";
 
 // CHAIRMAN AND VICE CHAIRMAN
 import arunBaluPatil from "../../assets/board/chairman-directors/arun-balu-patil.jpg";
@@ -157,39 +158,53 @@ function Board() {
   const { language, t } = useLanguage();
 
   const isMarathi = language === "mr";
+  const managed = useManaged("board_member");
 
   // CHAIRMAN AND VICE CHAIRMAN
-  const chairman = {
+  const builtInChairman = {
     name: t("aboutBoardChairmanName"),
     designation: t("aboutBoardChairmanDesignation"),
     image: arunBaluPatil,
   };
 
-  const viceChairman = {
+  const builtInViceChairman = {
     name: t("aboutBoardViceChairmanName"),
     designation: t("aboutBoardViceChairmanDesignation"),
     image: bhagyashreeNileshBhoir,
   };
 
   // DIRECTORS
-  const translatedDirectors = directors.map((member) => ({
+  const builtInDirectors = directors.map((member) => ({
     ...member,
     name: t(member.nameKey),
   }));
 
   // CEO
-  const ceo = {
+  const builtInCeo = {
     name: t("aboutBoardCeoName"),
     designation: t("aboutBoardCeoDesignation"),
     image: shrikantPatare,
   };
 
   // DEPUTY CEOS
-  const translatedDeputyCEOs = deputyCEOs.map((member) => ({
+  const builtInDeputies = deputyCEOs.map((member) => ({
     ...member,
     name: t(member.nameKey),
     designation: t("aboutBoardDeputyCeoDesignation"),
   }));
+
+  // Members published by staff replace the built-in ones, group by group.
+  const group = (name, fallback, designation) =>
+    managed
+      ? managed
+          .filter((m) => m.group === name)
+          .map((m) => ({ nameKey: m.id, name: pickText(m.name, language), image: m.photo, designation }))
+      : fallback;
+  const [chairman] = group("chairman", [builtInChairman], builtInChairman.designation);
+  const [viceChairman] = group("vice_chairman", [builtInViceChairman], builtInViceChairman.designation);
+  const translatedDirectors = group("director", builtInDirectors);
+  const [ceo] = group("ceo", [builtInCeo], builtInCeo.designation);
+  const translatedDeputyCEOs = group("deputy_ceo", builtInDeputies, t("aboutBoardDeputyCeoDesignation"));
 
   return (
     <main
@@ -250,8 +265,8 @@ function Board() {
         />
 
         <div className="mx-auto grid max-w-[800px] grid-cols-1 gap-7 sm:grid-cols-2">
-          <MemberCard member={chairman} featured />
-          <MemberCard member={viceChairman} featured />
+          {chairman && <MemberCard member={chairman} featured />}
+          {viceChairman && <MemberCard member={viceChairman} featured />}
         </div>
       </section>
 
@@ -285,7 +300,7 @@ function Board() {
         />
 
         <div className="mx-auto max-w-[320px]">
-          <MemberCard member={ceo} featured />
+          {ceo && <MemberCard member={ceo} featured />}
         </div>
       </section>
 

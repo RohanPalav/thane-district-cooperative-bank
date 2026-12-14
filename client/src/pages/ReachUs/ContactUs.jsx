@@ -52,7 +52,7 @@ const headOfficeIcon = divIcon({
 });
 
 function ContactUs() {
-  const { language, t } = useLanguage();
+  const { language, t, text } = useLanguage();
 
   const isMarathi = language === "mr";
 
@@ -60,23 +60,30 @@ function ContactUs() {
     ? "शिवाजी पथ, पोस्ट बॉक्स क्र. १९, ठाणे (पश्चिम), ४०० ६०१"
     : "Shivaji Path, P. B. No. 19, Thane (W), 400 601";
 
+  const phone = text("contact.phone", "022-25332336 / 25333014");
+  const email = text("contact.email", "enquiry@thanedcc.bank.in");
+  // "022-25332336 / 25333014": later numbers share the first one's area code.
+  const phones = phone.split("/").map((part) => part.trim()).filter(Boolean);
+  const areaCode = phones[0]?.match(/^(\d+)-/)?.[1] ?? "";
+  const numbers = phones.map((n) => (n.includes("-") || !areaCode || n.length >= 10 ? n : `${areaCode}-${n}`));
+
   const contactDetails = [
     {
       icon: MapPin,
       label: t("contactUsAddressLabel"),
-      content: address,
+      content: text("contact.address", address),
       type: "address",
     },
     {
       icon: Phone,
       label: t("contactUsPhoneLabel"),
-      content: "022-25332336 / 25333014",
+      content: phone,
       type: "phone",
     },
     {
       icon: Mail,
       label: t("contactUsEmailLabel"),
-      content: "enquiry@thanedcc.bank.in",
+      content: email,
       type: "email",
     },
   ];
@@ -229,23 +236,19 @@ function ContactUs() {
 
                       {detail.type === "phone" ? (
                         <div className="mt-2 flex flex-col gap-2">
-                          <a
-                            href="tel:02225332336"
-                            className="break-words text-sm font-semibold leading-6 text-[#173E70] transition-colors hover:text-[#25845d] sm:text-base"
-                          >
-                            022-25332336
-                          </a>
-
-                          <a
-                            href="tel:02225333014"
-                            className="break-words text-sm font-semibold leading-6 text-[#173E70] transition-colors hover:text-[#25845d] sm:text-base"
-                          >
-                            022-25333014
-                          </a>
+                          {numbers.map((number) => (
+                            <a
+                              key={number}
+                              href={`tel:${number.replace(/[^0-9+]/g, "")}`}
+                              className="break-words text-sm font-semibold leading-6 text-[#173E70] transition-colors hover:text-[#25845d] sm:text-base"
+                            >
+                              {number}
+                            </a>
+                          ))}
                         </div>
                       ) : detail.type === "email" ? (
                         <a
-                          href="mailto:enquiry@thanedcc.bank.in"
+                          href={`mailto:${email}`}
                           className="mt-2 block break-all text-sm font-semibold leading-6 text-[#173E70] transition-colors hover:text-[#25845d] sm:text-base"
                         >
                           {detail.content}

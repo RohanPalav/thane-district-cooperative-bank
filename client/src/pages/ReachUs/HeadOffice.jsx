@@ -14,6 +14,9 @@ import {
 import { Link } from "react-router-dom";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged, useSiteFile } from "../../context/PublicContent";
+import { useEnquiry } from "../../services/enquiries";
+import Honeypot from "../../components/common/Honeypot";
 
 /* ============================================================
    DEPARTMENT DIRECTORY DATA
@@ -364,6 +367,8 @@ function HeadOfficeFormModal({ activeForm, onClose }) {
 
   const firstInputRef = useRef(null);
   const formRef = useRef(null);
+  const enquiry = useEnquiry();
+  const [reference, setReference] = useState("");
 
   const isRegisterForm = activeForm === "register";
 
@@ -393,12 +398,31 @@ function HeadOfficeFormModal({ activeForm, onClose }) {
     };
   }, [onClose]);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Demonstration only: no information is stored or transmitted.
-    formRef.current?.reset();
-    onClose();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    // The server's field names differ slightly from the labels used on screen.
+    const payload = new FormData();
+    if (isRegisterForm) {
+      payload.set("name", values.customerName);
+      payload.set("customerNumber", values.customerNumber);
+      payload.set("accountNumber", values.accountNumber);
+      payload.set("serviceType", values.serviceType);
+    } else {
+      payload.set("name", values.name);
+      payload.set("email", values.email);
+      payload.set("mobile", values.contactNo);
+      payload.set("message", values.message);
+    }
+    payload.set("website", values.website ?? "");
+
+    const received = await enquiry.submit(isRegisterForm ? "SERVICE_REGISTRATION" : "CONTACT", payload);
+    if (received) {
+      form.reset();
+      setReference(received);
+    }
   };
 
   const inputClassName = `min-h-[48px] w-full rounded-[10px] border border-[#DCE4DF] bg-white px-[14px] py-3 text-sm text-[#263238] outline-none transition-colors duration-200 placeholder:text-[#9AA59F] focus:border-[#4A6A8E] focus:ring-[3px] focus:ring-[#4A6A8E]/15 ${
@@ -467,13 +491,23 @@ function HeadOfficeFormModal({ activeForm, onClose }) {
             : t("contactLayoutFormDescription")}
         </p>
 
+        {/* CONFIRMATION */}
+
+        {reference && (
+          <p role="status" className="rounded-xl bg-[#E5F3EA] p-4 text-sm font-semibold leading-7 text-[#1d6b4a]">
+            {isMarathi ? "धन्यवाद. आपली विनंती आम्हाला मिळाली आहे. संदर्भ क्रमांक:" : "Thank you. Your request has been received. Reference number:"}{" "}
+            {reference}
+          </p>
+        )}
+
         {/* FORM */}
 
         <form
           ref={formRef}
           onSubmit={handleSubmit}
-          className="flex flex-col gap-[19px]"
+          className={`flex-col gap-[19px] ${reference ? "hidden" : "flex"}`}
         >
+          <Honeypot />
           {isRegisterForm ? (
             <>
               <div className="flex flex-col gap-2">
@@ -627,8 +661,15 @@ function HeadOfficeFormModal({ activeForm, onClose }) {
             </>
           )}
 
+          {enquiry.error && (
+            <p role="alert" className="text-[13px] font-medium text-[#b42318]">
+              {enquiry.error}
+            </p>
+          )}
+
           <button
             type="submit"
+            disabled={enquiry.sending}
             className={`mt-[5px] flex min-h-[49px] w-full shrink-0 items-center justify-center gap-[10px] rounded-full border-0 bg-[#4A6A8E] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#385574] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6A8E] focus-visible:ring-offset-2 ${
               isMarathi
                 ? '[font-family:"Nirmala_UI","Noto_Sans_Devanagari",sans-serif]'
@@ -652,6 +693,11 @@ function HeadOffice() {
   const { language, t } = useLanguage();
 
   const isMarathi = language === "mr";
+  const departments = useManaged("department");
+  const siteFile = useSiteFile();
+  const rows = departments
+    ? departments.map((d) => ({ id: d.id, department: pickText(d.department, language), head: pickText(d.head, language) || "—", phone: d.phone, phoneText: d.phone }))
+    : departmentRows.map((row, i) => ({ id: i, department: t(row.department), head: row.head === "—" ? "—" : t(row.head), phone: row.phone, phoneText: t(row.phoneKey) }));
   const itPhone = "7400212495";
 
   const [activeForm, setActiveForm] = useState(null);
@@ -695,7 +741,7 @@ function HeadOffice() {
           <section className="relative z-10 pb-12">
             <div className="mx-auto w-fit max-w-full overflow-hidden rounded-2xl border border-[#E1EAE5] bg-white p-2 shadow-[0_5px_18px_rgba(23,62,112,0.06)]">
               <img
-                src="/images/head-office.jpg"
+                src={siteFile("/images/head-office.jpg")}
                 alt="The Thane District Central Co-operative Bank Ltd. Head Office"
                 className="block h-auto max-w-full rounded-xl object-contain"
               />
@@ -741,17 +787,17 @@ function HeadOffice() {
                   </thead>
 
                   <tbody>
-                    {departmentRows.map((row, index) => (
+                    {rows.map((row) => (
                       <tr
-                        key={`${row.phoneKey}-${index}`}
+                        key={row.id}
                         className="border-t border-[#E8EDE9] transition-colors duration-200 hover:bg-[#F6FAF7]"
                       >
                         <td className="px-5 py-5 text-sm font-semibold text-[#173E70]">
-                          {t(row.department)}
+                          {row.department}
                         </td>
 
                         <td className="px-5 py-5 text-sm font-medium text-[#52677C]">
-                          {row.head === "—" ? "—" : t(row.head)}
+                          {row.head}
                         </td>
 
                         <td className="px-5 py-5">
@@ -760,7 +806,7 @@ function HeadOffice() {
                             className="inline-flex items-center gap-2 text-sm font-semibold text-[#25845d] transition-colors hover:text-[#173E70]"
                           >
                             <Phone size={15} className="shrink-0" />
-                            {t(row.phoneKey)}
+                            {row.phoneText}
                           </a>
                         </td>
                       </tr>

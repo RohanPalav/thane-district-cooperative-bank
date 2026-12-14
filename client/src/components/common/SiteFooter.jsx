@@ -65,7 +65,7 @@ const socialLinks = [
 ];
 
 function SiteFooter() {
-  const { language } = useLanguage();
+  const { text, language } = useLanguage();
   const { pathname } = useLocation();
 
   const isMarathi = language === "mr";
@@ -195,7 +195,7 @@ function SiteFooter() {
               {/* Debit card blocking notice */}
               <div className="rounded-xl border border-[#315B7E]/15 bg-white/65 p-4 shadow-sm">
                 <p className="text-xs font-semibold leading-6 text-[#34495E] sm:text-sm">
-                  {content.debitCard}
+                  {text("footer.debitCard", content.debitCard)}
                 </p>
 
                 <a
@@ -216,7 +216,7 @@ function SiteFooter() {
                 />
 
                 <p className="text-sm font-bold leading-7 text-[#263F5B] sm:text-base">
-                  {content.address}
+                  {text("footer.address", content.address)}
                 </p>
               </div>
 
@@ -245,10 +245,10 @@ function SiteFooter() {
                 />
 
                 <a
-                  href="mailto:enquiry@thanedcc.bank.in"
+                  href={`mailto:${text("contact.email", "enquiry@thanedcc.bank.in")}`}
                   className="break-all text-sm font-bold text-[#263F5B] transition-colors hover:text-[#173E70] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245687] sm:text-base"
                 >
-                  enquiry@thanedcc.bank.in
+                  {text("contact.email", "enquiry@thanedcc.bank.in")}
                 </a>
               </div>
             </div>

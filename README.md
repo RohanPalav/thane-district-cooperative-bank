@@ -1,16 +1,13 @@
-# React + Vite
+# Thane District Central Co-operative Bank website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The public website (English and Marathi) with an administration panel and its backend.
 
-Currently, two official plugins are available:
+| Folder | Contents |
+|---|---|
+| `client/` | React 19 + Vite + Tailwind. Public site, and the admin panel under `/admin` |
+| `server/` | Node.js, Express, TypeScript, Prisma, MySQL API under `/api/v1` |
+| `docs/` | Architecture, database, API, security, workflow, setup and progress notes |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start with [docs/SETUP.md](docs/SETUP.md). Current status and open items: [docs/PROGRESS.md](docs/PROGRESS.md).
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+**Not ready for production:** no SMS provider is implemented, so the server refuses to start with `NODE_ENV=production`.

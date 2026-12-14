@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { useManaged } from "../../context/PublicContent";
+import { productCards } from "../../utils/products";
 
 const loanFacilities = [
   {
@@ -179,6 +181,9 @@ function LoansHome() {
 
   const isMarathi = language === "mr";
   const lang = isMarathi ? "mr" : "en";
+  const products = useManaged("loan_product");
+  const builtInCards = loanFacilities.map((f) => ({ ...f, title: f.title[lang], description: f.description[lang] }));
+  const cards = productCards(builtInCards, products, "/loans", lang, Banknote);
 
   const content = {
     eyebrow: isMarathi ? "कर्जाविषयी माहिती" : "UNDERSTANDING LOANS",
@@ -402,7 +407,7 @@ function LoansHome() {
           {/* LOAN FACILITY CARDS */}
 
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {loanFacilities.map(({ id, path, Icon, title, description }) => (
+            {cards.map(({ id, path, Icon, title, description }) => (
               <Link
                 key={id}
                 to={path}
@@ -425,7 +430,7 @@ function LoansHome() {
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-lg font-bold leading-snug text-[#173E70] transition-colors duration-300 group-hover:text-[#25845d]">
-                      {title[lang]}
+                      {title}
                     </h3>
 
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDF5F0] text-[#25845d] transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#25845d] group-hover:text-white">
@@ -434,7 +439,7 @@ function LoansHome() {
                   </div>
 
                   <p className="mt-3 flex-1 text-sm font-medium leading-6 text-[#596879]">
-                    {description[lang]}
+                    {description}
                   </p>
 
                   <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#25845d]">

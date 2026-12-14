@@ -1,10 +1,12 @@
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import { LanguageProvider, useLanguage } from "./context/LanguageContext";
+import { PublicContentProvider } from "./context/PublicContent";
 
 import Header from "./components/navigation/Header";
 import ChatbotWidget from "./components/common/ChatbotWidget";
+import ContactPopup from "./components/common/ContactPopup";
 import SiteFooter from "./components/common/SiteFooter";
 import SplashScreen from "./components/common/SplashScreen";
 
@@ -23,6 +25,8 @@ import RecurringAccount from "./pages/Deposits/RecurringAccount";
 import TermDeposit from "./pages/Deposits/TermDeposit";
 
 import LoansHome from "./pages/Loans/LoansHome";
+import LoanSubpageLayout from "./components/loans/LoanSubpageLayout";
+import ManagedDeposit from "./pages/Deposits/ManagedDeposit";
 import PersonalLoan from "./pages/Loans/PersonalLoan";
 import EducationLoan from "./pages/Loans/EducationLoan";
 import VehicleLoan from "./pages/Loans/VehicleLoan";
@@ -54,6 +58,9 @@ import ImportantNotice from "./pages/CustomerCare/ImportantNotice";
 /* ============================================================
    SCROLL TO TOP
 ============================================================ */
+
+// Loaded only when someone opens the administration panel.
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -138,16 +145,35 @@ function AppContent() {
 
         <Route path="/deposit" element={<DepositHome />} />
 
-        <Route path="/deposit/savings-account" element={<SavingsAccount />} />
+        <Route path="/deposit/savings-account" element={
+            <ManagedDeposit>
+              <SavingsAccount />
+            </ManagedDeposit>
+          } />
 
-        <Route path="/deposit/current-account" element={<CurrentAccount />} />
+        <Route path="/deposit/current-account" element={
+            <ManagedDeposit>
+              <CurrentAccount />
+            </ManagedDeposit>
+          } />
 
         <Route
           path="/deposit/recurring-account"
-          element={<RecurringAccount />}
+          element={
+            <ManagedDeposit>
+              <RecurringAccount />
+            </ManagedDeposit>
+          }
         />
 
-        <Route path="/deposit/term-deposit" element={<TermDeposit />} />
+        <Route path="/deposit/term-deposit" element={
+            <ManagedDeposit>
+              <TermDeposit />
+            </ManagedDeposit>
+          } />
+
+        {/* Deposit products added from the administration panel */}
+        <Route path="/deposit/:slug" element={<ManagedDeposit />} />
 
         <Route
           path="/deposit/*"
@@ -169,6 +195,9 @@ function AppContent() {
         <Route path="/loans/gold-loan" element={<GoldLoan />} />
 
         <Route path="/loans/interest-rates" element={<InterestRates />} />
+
+        {/* Loan products added from the administration panel */}
+        <Route path="/loans/:slug" element={<LoanSubpageLayout />} />
 
         <Route path="/loans/*" element={<PlaceholderPage titleKey="loans" />} />
 
@@ -244,6 +273,8 @@ function AppContent() {
       <SiteFooter />
 
       <ChatbotWidget />
+
+      <ContactPopup />
     </>
   );
 }
@@ -252,12 +283,31 @@ function AppContent() {
    ROOT APP
 ============================================================ */
 
-function App() {
+// The administration panel has its own layout, so the public header and footer are not drawn around it.
+function Site() {
+  const { pathname } = useLocation();
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminApp />} />
+        </Routes>
+      </Suspense>
+    );
+  }
   return (
-    <BrowserRouter>
+    <PublicContentProvider>
       <LanguageProvider>
         <AppContent />
       </LanguageProvider>
+    </PublicContentProvider>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Site />
     </BrowserRouter>
   );
 }

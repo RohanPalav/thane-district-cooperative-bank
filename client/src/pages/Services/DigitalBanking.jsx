@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { useSiteFile } from "../../context/PublicContent";
 
 const floatingIcons = [
   {
@@ -44,6 +45,7 @@ const floatingIcons = [
 
 function DigitalBanking() {
   const { t, language } = useLanguage();
+  const siteFile = useSiteFile();
 
   const isMarathi = language === "mr";
 
@@ -229,7 +231,7 @@ function DigitalBanking() {
                   {facility.link && (
                     <div className="mt-6 border-t border-[#E7ECE9] pt-5">
                       <a
-                        href={facility.link.href}
+                        href={siteFile(facility.link.href)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 text-sm font-semibold text-[#25845d] transition-colors duration-300 hover:text-[#173E70]"

@@ -1,0 +1,317 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Administrator {
+  id                 Int       @id @default(autoincrement())
+  loginId            String    @unique @db.VarChar(64)
+  passwordHash       String    @db.VarChar(255)
+  name               String    @db.VarChar(120)
+  email              String?   @db.VarChar(254)
+  mobile             String?   @db.VarChar(20)
+  designation        String?   @db.VarChar(120)
+  isSuperAdmin       Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
+  createdById        Int?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  createdBy  Administrator?  @relation("AdminCreator", fields: [createdById], references: [id])
+  created    Administrator[] @relation("AdminCreator")
+  roles      AdminRole[]
+  sessions   Session[]
+  challenges LoginChallenge[]
+  reads      NotificationRead[]
+
+  @@index([isActive, isSuperAdmin])
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(80)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions RolePermission[]
+  admins      AdminRole[]
+}
+
+/// Permission codes are defined in code (src/modules/roles/permissions.ts); roles that group them are data.
+model Permission {
+  code        String @id @db.VarChar(80)
+  label       String @db.VarChar(120)
+  groupName   String @db.VarChar(80)
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId         Int
+  permissionCode String @db.VarChar(80)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleId, permissionCode])
+}
+
+model AdminRole {
+  adminId Int
+  roleId  Int
+
+  admin Administrator @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  role  Role          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([adminId, roleId])
+}
+
+model Session {
+  id         Int       @id @default(autoincrement())
+  tokenHash  String    @unique @db.Char(64)
+  csrfToken  String    @db.Char(64)
+  adminId    Int
+  ip         String?   @db.VarChar(64)
+  userAgent  String?   @db.VarChar(255)
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  admin Administrator @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+model CaptchaChallenge {
+  id         String   @id @db.Char(36)
+  answerHash String   @db.Char(64)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+/// Pre-authentication state between password verification and OTP verification.
+model LoginChallenge {
+  id        String    @id @db.Char(36)
+  adminId   Int
+  otpHash   String    @db.Char(64)
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  admin Administrator @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+enum VersionStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  PUBLISHED
+  SUPERSEDED
+}
+
+enum ContentOperation {
+  CREATE
+  UPDATE
+  ARCHIVE
+  RESTORE
+}
+
+model ContentItem {
+  id                 Int      @id @default(autoincrement())
+  type               String   @db.VarChar(40)
+  /// Stable key for items the website looks up by name (slugs, translation keys, fixed file slots).
+  key                String?  @db.VarChar(120)
+  title              String   @db.VarChar(255)
+  sortOrder          Int      @default(0)
+  isArchived         Boolean  @default(false)
+  publishedVersionId Int?     @unique
+  createdById        Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  publishedVersion ContentVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id])
+  versions         ContentVersion[] @relation("ItemVersions")
+
+  @@unique([type, key])
+  @@index([type, isArchived, sortOrder])
+}
+
+model ContentVersion {
+  id            Int              @id @default(autoincrement())
+  itemId        Int
+  versionNo     Int
+  operation     ContentOperation
+  status        VersionStatus    @default(DRAFT)
+  data          Json
+  createdById   Int?
+  createdByName String           @db.VarChar(120)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  submittedById Int?
+  submittedName String?          @db.VarChar(120)
+  submittedAt   DateTime?
+  reviewedById  Int?
+  reviewedName  String?          @db.VarChar(120)
+  reviewedAt    DateTime?
+  reviewNote    String?          @db.VarChar(1000)
+  publishedById Int?
+  publishedName String?          @db.VarChar(120)
+  publishedAt   DateTime?
+
+  item        ContentItem          @relation("ItemVersions", fields: [itemId], references: [id])
+  publishedOf ContentItem?         @relation("PublishedVersion")
+  files       ContentVersionFile[]
+
+  @@unique([itemId, versionNo])
+  @@index([status, submittedAt])
+}
+
+model StoredFile {
+  id           String   @id @db.Char(36)
+  originalName String   @db.VarChar(255)
+  storageKey   String   @unique @db.VarChar(255)
+  mimeType     String   @db.VarChar(100)
+  sizeBytes    Int
+  sha256       String   @db.Char(64)
+  uploadedById Int?
+  createdAt    DateTime @default(now())
+
+  versions ContentVersionFile[]
+
+  @@index([sha256])
+}
+
+model ContentVersionFile {
+  versionId Int
+  fileId    String @db.Char(36)
+
+  version ContentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  file    StoredFile     @relation(fields: [fileId], references: [id])
+
+  @@id([versionId, fileId])
+  @@index([fileId])
+}
+
+enum EnquiryType {
+  CALLBACK
+  CONTACT
+  SERVICE_REGISTRATION
+}
+
+enum EnquiryStatus {
+  NEW
+  REVIEWED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model Enquiry {
+  id                Int           @id @default(autoincrement())
+  reference         String        @unique @db.VarChar(24)
+  type              EnquiryType
+  status            EnquiryStatus @default(NEW)
+  name              String        @db.VarChar(120)
+  mobile            String?       @db.VarChar(20)
+  email             String?       @db.VarChar(254)
+  message           String?       @db.Text
+  serviceType       String?       @db.VarChar(60)
+  /// AES-256-GCM ciphertext; never returned by list endpoints.
+  customerNumberEnc String?       @db.VarChar(512)
+  accountNumberEnc  String?       @db.VarChar(512)
+  accountLast4      String?       @db.VarChar(4)
+  language          String        @default("en") @db.VarChar(2)
+  ip                String?       @db.VarChar(64)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  resolvedAt        DateTime?
+
+  events EnquiryEvent[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model EnquiryEvent {
+  id         Int            @id @default(autoincrement())
+  enquiryId  Int
+  fromStatus EnquiryStatus?
+  toStatus   EnquiryStatus?
+  note       String?        @db.VarChar(1000)
+  actorId    Int?
+  actorName  String         @db.VarChar(120)
+  createdAt  DateTime       @default(now())
+
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id])
+
+  @@index([enquiryId])
+}
+
+model Notification {
+  id                 Int      @id @default(autoincrement())
+  type               String   @db.VarChar(40)
+  title              String   @db.VarChar(160)
+  body               String   @db.VarChar(500)
+  link               String?  @db.VarChar(255)
+  /// Visible to administrators holding this permission. Null with targetAdminId set means personal.
+  requiredPermission String?  @db.VarChar(80)
+  targetAdminId      Int?
+  createdAt          DateTime @default(now())
+
+  reads NotificationRead[]
+
+  @@index([createdAt])
+  @@index([requiredPermission])
+  @@index([targetAdminId])
+}
+
+model NotificationRead {
+  notificationId Int
+  adminId        Int
+  readAt         DateTime @default(now())
+
+  notification Notification  @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  admin        Administrator @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, adminId])
+}
+
+/// Append-only. No foreign keys, so records survive any change elsewhere. See prisma/harden.sql.
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int?
+  actorName String   @db.VarChar(120)
+  action    String   @db.VarChar(60)
+  module    String   @db.VarChar(40)
+  recordId  String?  @db.VarChar(60)
+  summary   String   @db.VarChar(500)
+  before    Json?
+  after     Json?
+  context   Json?
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(255)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([module, createdAt])
+  @@index([action, createdAt])
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Images, Maximize2 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged } from "../../context/PublicContent";
 
 /* ============================================================
    AWARD IMAGES
@@ -20,7 +21,8 @@ import award08 from "../../assets/about/awards/award-08.jpg";
    AWARDS DATA
 ============================================================ */
 
-const awards = [
+// Shown only if the awards cannot be loaded from the server.
+const builtInAwards = [
   {
     image: award01,
     nameKey: "reachAwardsAward01",
@@ -61,6 +63,10 @@ const awards = [
 
 function Awards() {
   const { language, t } = useLanguage();
+  const managed = useManaged("award");
+  const awards = managed
+    ? managed.map((award) => ({ id: award.id, image: award.image, name: pickText(award.name, language) }))
+    : builtInAwards.map((award) => ({ id: award.nameKey, image: award.image, name: award.name }));
 
   const isMarathi = language === "mr";
 
@@ -210,7 +216,7 @@ function Awards() {
         <div className="flex flex-wrap justify-center gap-6">
           {awards.map((award, index) => (
             <button
-              key={award.nameKey}
+              key={award.id}
               type="button"
               onClick={() => openLightbox(index)}
               aria-label={`${t("reachAwardsView")} ${index + 1}`}
@@ -239,7 +245,7 @@ function Awards() {
 
               <div className="flex min-h-[88px] items-center justify-center px-3 py-4 text-center">
                 <p className="text-sm font-semibold leading-6 text-[#173E70] transition-colors duration-200 group-hover:text-[#25845d] sm:text-[13px] lg:text-sm">
-                  {t(award.nameKey)}
+                  {award.name}
                 </p>
               </div>
             </button>
@@ -304,7 +310,7 @@ function Awards() {
             />
 
             <p className="max-w-3xl text-center text-sm font-semibold leading-6 text-white sm:text-base">
-              {t(awards[selectedIndex].nameKey)}
+              {awards[selectedIndex].name}
             </p>
           </div>
 

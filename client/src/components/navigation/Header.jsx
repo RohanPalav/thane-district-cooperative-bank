@@ -3,6 +3,8 @@ import { ChevronDown, Menu, X, Search, UserPlus } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged, useSiteFile } from "../../context/PublicContent";
+import { withNewProducts } from "../../utils/products";
 
 import SiteSearch from "../common/SiteSearch";
 
@@ -71,8 +73,7 @@ const navigationItems = [
   },
 ];
 
-// Temporary announcements for the demonstration.
-// Replace these with approved bank announcements later.
+// Shown only if announcements cannot be loaded from the server.
 const announcements = {
   en: [
     {
@@ -120,6 +121,17 @@ function Header() {
 
   const location = useLocation();
 
+  const managedTicker = useManaged("ticker");
+  const loanProducts = useManaged("loan_product");
+  const depositProducts = useManaged("deposit_product");
+  const siteFile = useSiteFile();
+  // Products added from the administration panel also appear in the menus.
+  const menuItems = navigationItems.map((item) => {
+    if (item.key === "loans") return { ...item, children: withNewProducts(item.children, loanProducts, "/loans") };
+    if (item.key === "deposit") return { ...item, children: withNewProducts(item.children, depositProducts, "/deposit") };
+    return item;
+  });
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
 
@@ -133,7 +145,13 @@ function Header() {
   // Announcement hover state.
   const [isAnnouncementPaused, setIsAnnouncementPaused] = useState(false);
 
-  const currentAnnouncements = announcements[language] ?? announcements.en;
+  const currentAnnouncements = managedTicker
+    ? managedTicker.map((entry) => ({
+        message: pickText(entry.message, language),
+        type: entry.kind,
+        link: pickText(entry.details, language) || entry.image ? `/important-notice#news-${entry.id}` : null,
+      }))
+    : (announcements[language] ?? announcements.en);
 
   // Cancel any pending desktop dropdown closing.
   const cancelDropdownClose = () => {
@@ -374,7 +392,7 @@ function Header() {
             onMouseLeave={scheduleDropdownClose}
           >
             <div className="mx-auto grid w-full max-w-[620px] grid-cols-5 items-center">
-              {navigationItems.map((item) => (
+              {menuItems.map((item) => (
                 <div
                   key={item.key}
                   className="group relative flex justify-center"
@@ -421,7 +439,7 @@ function Header() {
                       return child.path.endsWith(".pdf") ? (
                         <a
                           key={child.path}
-                          href={child.path}
+                          href={siteFile(child.path)}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={closeMenus}
@@ -455,7 +473,7 @@ function Header() {
               </span>
 
               <a
-                href="/documents/Grahak_Takrar_Nivaran_officer.pdf"
+                href={siteFile("/documents/Grahak_Takrar_Nivaran_officer.pdf")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-1 whitespace-nowrap text-sm font-bold text-[#C62828] hover:underline sm:text-base"
@@ -532,7 +550,7 @@ function Header() {
                         announcement.type === "security" ? "font-bold" : ""
                       }`}
                     >
-                      {announcement.message}
+                      {announcement.link ? <Link to={announcement.link} className="underline-offset-4 hover:underline">{announcement.message}</Link> : announcement.message}
                     </span>
                   </div>
                 ))}
@@ -555,7 +573,7 @@ function Header() {
                         announcement.type === "security" ? "font-bold" : ""
                       }`}
                     >
-                      {announcement.message}
+                      {announcement.link ? <Link to={announcement.link} tabIndex={-1} className="underline-offset-4 hover:underline">{announcement.message}</Link> : announcement.message}
                     </span>
                   </div>
                 ))}
@@ -643,7 +661,7 @@ function Header() {
             id="mobile-navigation"
             className="border-t border-white/20 px-4 py-2 xl:hidden"
           >
-            {navigationItems.map((item) => (
+            {menuItems.map((item) => (
               <div key={item.key} className="border-b border-white/10">
                 <div className="flex items-center justify-between">
                   <Link
@@ -683,7 +701,7 @@ function Header() {
                       return child.path.endsWith(".pdf") ? (
                         <a
                           key={child.path}
-                          href={child.path}
+                          href={siteFile(child.path)}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={closeMenus}

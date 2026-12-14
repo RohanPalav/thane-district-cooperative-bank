@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { useManaged, useSiteFile } from "../../context/PublicContent";
+import { productCards } from "../../utils/products";
 
 const depositFacilities = [
   {
@@ -104,6 +106,10 @@ const floatingIcons = [
 function DepositHome() {
   const { t, language } = useLanguage();
   const isMarathi = language === "mr";
+  const products = useManaged("deposit_product");
+  const siteFile = useSiteFile();
+  const builtInCards = depositFacilities.map((f) => ({ ...f, id: f.key, title: t(f.key), description: t(f.descriptionKey) }));
+  const cards = productCards(builtInCards, products, "/deposit", language, Landmark);
 
   const benefits = [
     {
@@ -278,9 +284,9 @@ function DepositHome() {
           {/* FOUR FACILITY CARDS */}
 
           <div className="mx-auto mt-10 grid max-w-[1240px] grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {depositFacilities.map(({ key, descriptionKey, path, Icon }) => (
+            {cards.map(({ id, title, description, path, Icon }) => (
               <Link
-                key={key}
+                key={id}
                 to={path}
                 className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#E7ECE9] bg-white/90 shadow-[0_5px_18px_rgba(23,62,112,0.045)] transition-all duration-300 ease-out hover:-translate-y-2 hover:border-[#C6DCCF] hover:shadow-[0_16px_30px_rgba(23,62,112,0.10)]"
               >
@@ -301,7 +307,7 @@ function DepositHome() {
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-lg font-bold leading-snug text-[#173E70] transition-colors duration-300 group-hover:text-[#25845d]">
-                      {t(key)}
+                      {title}
                     </h3>
 
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDF5F0] text-[#25845d] transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#25845d] group-hover:text-white">
@@ -310,7 +316,7 @@ function DepositHome() {
                   </div>
 
                   <p className="mt-2 flex-1 text-sm font-medium leading-6 text-[#596879]">
-                    {t(descriptionKey)}
+                    {description}
                   </p>
 
                   <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#25845d]">
@@ -345,7 +351,7 @@ function DepositHome() {
               </div>
 
               <a
-                href="/documents/TermDeposit_InterestRate.pdf"
+                href={siteFile("/documents/TermDeposit_InterestRate.pdf")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#173E70] transition-all duration-300 hover:-translate-y-1 hover:bg-[#eaf3ed] hover:shadow-lg"

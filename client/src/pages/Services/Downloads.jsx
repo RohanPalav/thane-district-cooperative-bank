@@ -7,9 +7,11 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged } from "../../context/PublicContent";
 import { Link } from "react-router-dom";
 
-const documents = [
+// Shown only if the document list cannot be loaded from the server.
+const builtInDocuments = [
   {
     id: "annual-report-2025-2026",
     title: {
@@ -109,6 +111,10 @@ const externalResources = {
 function Downloads() {
   const { language } = useLanguage();
   const isMarathi = language === "mr";
+  const managed = useManaged("document");
+  const documents = managed
+    ? managed.map((d) => ({ id: d.id, title: pickText(d.title, language), description: pickText(d.description, language), href: d.file }))
+    : builtInDocuments.map((d) => ({ id: d.id, title: d.title[language], href: `/documents/${d.file}` }));
 
   const text = {
     eyebrow: isMarathi
@@ -195,17 +201,20 @@ function Downloads() {
                   </div>
 
                   <h3 className="pt-1 text-base font-semibold leading-7 text-[#173E70] sm:text-lg">
-                    {document.title[isMarathi ? "mr" : "en"]}
+                    {document.title}
+                    {document.description && (
+                      <span className="mt-1 block text-sm font-medium leading-6 text-[#52677C]">{document.description}</span>
+                    )}
                   </h3>
                 </div>
 
                 <div className="mt-6">
                   <a
-                    href={`/documents/${document.file}`}
+                    href={document.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-lg bg-[#173E70] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#25845d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25845d]"
-                    aria-label={`${text.download}: ${document.title[isMarathi ? "mr" : "en"]}`}
+                    aria-label={`${text.download}: ${document.title}`}
                   >
                     <Download size={17} />
                     {text.download}

@@ -1,5 +1,6 @@
 import {
   CircleArrowRight,
+  FileText,
   Coins,
   Wallet,
   TrendingUp,
@@ -13,7 +14,9 @@ import {
   House,
 } from "lucide-react";
 
+import { useLocation } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged } from "../../context/PublicContent";
 
 const floatingIcons = [
   {
@@ -75,8 +78,20 @@ const loanIcons = {
   goldLoan: Coins,
 };
 
-function LoanSubpageLayout({ titleKey, details }) {
+function LoanSubpageLayout({ titleKey, details = [] }) {
   const { language, t } = useLanguage();
+  const { pathname } = useLocation();
+  const slug = pathname.split("/").filter(Boolean).at(-1);
+  const products = useManaged("loan_product");
+  const product = products?.find((p) => p.key === slug);
+
+  // Managed details replace the built-in ones. A product that staff have archived is no longer described.
+  const title = product ? pickText(product.name, language) : titleKey ? t(titleKey) : products?.length === 0 ? "" : t("pageNotFound");
+  const rows = product
+    ? product.sections.map((s, i) => ({ id: i, label: pickText(s.label, language), values: pickText(s.text, language).split("\n").filter(Boolean) }))
+    : products?.length
+      ? []
+      : details.map((d) => ({ id: d.label, label: t(d.label), values: d.value.map((key) => t(key)) }));
   const isMarathi = language === "mr";
 
   const LoanIcon = loanIcons[titleKey] || Banknote;
@@ -173,7 +188,7 @@ function LoanSubpageLayout({ titleKey, details }) {
             </div>
 
             <h1 className="mt-3 text-center text-3xl font-bold text-[#173E70] sm:text-4xl">
-              {t(titleKey)}
+              {title}
             </h1>
 
             <div className="mt-8 w-full rounded-2xl border border-white/80 bg-white/90 px-5 py-5 text-center font-semibold text-[#173E70] shadow-[0_6px_22px_rgba(23,62,112,0.07)]">
@@ -191,7 +206,7 @@ function LoanSubpageLayout({ titleKey, details }) {
                 isMarathi ? "tracking-normal" : "tracking-[0.14em]"
               }`}
             >
-              {t(titleKey)}
+              {title}
             </p>
 
             <h2 className="mt-2 text-2xl font-bold text-[#173E70] sm:text-3xl">
@@ -203,9 +218,9 @@ function LoanSubpageLayout({ titleKey, details }) {
             {/* FEATURE DETAILS */}
 
             <div className="mt-8 space-y-4">
-              {details.map((detail) => (
+              {rows.map((detail) => (
                 <div
-                  key={detail.label}
+                  key={detail.id}
                   className="group grid grid-cols-1 gap-1 text-base font-medium leading-7 text-[#465568] md:grid-cols-[minmax(150px,0.85fr)_12px_minmax(0,1.5fr)] md:gap-x-2"
                 >
                   {/* LABEL */}
@@ -216,7 +231,7 @@ function LoanSubpageLayout({ titleKey, details }) {
                       className="mt-[5px] shrink-0 text-[#25845d] transition-transform duration-300 ease-out group-hover:translate-x-1"
                     />
 
-                    <span>{t(detail.label)}</span>
+                    <span>{detail.label}</span>
                   </div>
 
                   {/* COLON */}
@@ -230,15 +245,22 @@ function LoanSubpageLayout({ titleKey, details }) {
                   <div className="pl-8 md:pl-0">
                     <span className="mr-2 inline md:hidden">:</span>
 
-                    {detail.value.map((valueKey) => (
-                      <p key={valueKey} className="leading-7">
-                        {t(valueKey)}
+                    {detail.values.map((value, i) => (
+                      <p key={i} className="leading-7">
+                        {value}
                       </p>
                     ))}
                   </div>
                 </div>
               ))}
             </div>
+
+            {product?.document && (
+              <a href={product.document} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#173E70] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#25845d]">
+                <FileText size={17} />
+                {isMarathi ? "पीडीएफ उघडा" : "Download PDF"}
+              </a>
+            )}
 
             {/* TERMS AND CONDITIONS */}
 

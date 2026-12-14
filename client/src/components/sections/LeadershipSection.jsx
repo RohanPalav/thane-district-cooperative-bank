@@ -1,64 +1,23 @@
 import { useLanguage } from "../../context/LanguageContext";
+import { leadershipContent } from "../../data/homeContent";
+import { pickText, useManaged } from "../../context/PublicContent";
 import "./LeadershipSection.css";
 
-import chairmanImage from "../../assets/homepage/leadership/chairman.jpeg";
-import viceChairmanImage from "../../assets/homepage/leadership/vice-chairman.jpeg";
-import ceoImage from "../../assets/homepage/leadership/ceo.jpeg";
 
-const leadershipContent = {
-  en: {
-    eyebrow: "BOARD & MANAGEMENT",
-    heading: "Our Leadership",
-    description:
-      "Our people are integral to the success of the Bank. Our leadership brings together experience, dedication and a shared commitment to serving our community.",
-    officials: [
-      {
-        name: "Mr. Arun Balu Patil",
-        designation: "Chairman",
-        image: chairmanImage,
-      },
-      {
-        name: "Mrs. Bhagyashree Nilesh Bhoir",
-        designation: "Vice Chairman",
-        image: viceChairmanImage,
-      },
-      {
-        name: "Shrikant Patare",
-        designation: "Chief Executive Officer",
-        image: ceoImage,
-      },
-    ],
-  },
-
-  mr: {
-    eyebrow: "संचालक मंडळ आणि व्यवस्थापन",
-    heading: "आमचे नेतृत्व",
-    description:
-      "बँकेच्या यशामध्ये आमच्या नेतृत्वाची महत्त्वपूर्ण भूमिका आहे. अनुभव, समर्पण आणि समाजसेवेची बांधिलकी या मूल्यांच्या आधारावर आमचे नेतृत्व कार्यरत आहे.",
-    officials: [
-      {
-        name: "Mr. Arun Balu Patil",
-        designation: "अध्यक्ष",
-        image: chairmanImage,
-      },
-      {
-        name: "Mrs. Bhagyashree Nilesh Bhoir",
-        designation: "उपाध्यक्ष",
-        image: viceChairmanImage,
-      },
-      {
-        name: "Shrikant Patare",
-        designation: "मुख्य कार्यकारी अधिकारी",
-        image: ceoImage,
-      },
-    ],
-  },
-};
 
 function LeadershipSection() {
-  const { language } = useLanguage();
+  const { language, text } = useLanguage();
+  const leaders = useManaged("leader");
 
-  const content = leadershipContent[language] || leadershipContent.en;
+  const builtIn = leadershipContent[language] || leadershipContent.en;
+  const content = {
+    eyebrow: text("home.leadership.eyebrow", builtIn.eyebrow),
+    heading: text("home.leadership.heading", builtIn.heading),
+    description: text("home.leadership.description", builtIn.description),
+    officials: leaders
+      ? leaders.map((leader) => ({ name: leader.name, designation: pickText(leader.designation, language), image: leader.photo }))
+      : builtIn.officials,
+  };
 
   return (
     <section
@@ -86,7 +45,7 @@ function LeadershipSection() {
           {content.officials.map((official, index) => (
             <article
               className={`leadership-card leadership-card-${index + 1}`}
-              key={official.designation}
+              key={official.name}
             >
               <div className="leadership-portrait-area">
                 <div className="leadership-portrait">

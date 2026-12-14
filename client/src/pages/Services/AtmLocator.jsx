@@ -11,10 +11,15 @@ import {
 
 import { useLanguage } from "../../context/LanguageContext";
 import { demoAtms } from "../../data/locatorDemoData";
+import { useManaged } from "../../context/PublicContent";
+import { toLocations } from "../../utils/locations";
 import AtmMap from "../../components/sections/AtmMap";
 
 function AtmLocator() {
   const { language } = useLanguage();
+  const managed = useManaged("atm");
+  // Staff manage the list; the built-in selection shows only if it cannot be loaded.
+  const atms = useMemo(() => (managed ? toLocations(managed) : demoAtms), [managed]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlSearchQuery = searchParams.get("search") || "";
@@ -74,16 +79,16 @@ function AtmLocator() {
   const filteredAtms = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    if (!query) return demoAtms;
+    if (!query) return atms;
 
-    return demoAtms.filter((atm) =>
+    return atms.filter((atm) =>
       `${atm.id} ${atm.name} ${atm.address}`.toLowerCase().includes(query),
     );
-  }, [searchQuery]);
+  }, [searchQuery, atms]);
 
   const selectedAtm = useMemo(
-    () => demoAtms.find((atm) => atm.id === selectedAtmId) || null,
-    [selectedAtmId],
+    () => atms.find((atm) => atm.id === selectedAtmId) || null,
+    [selectedAtmId, atms],
   );
 
   const mapAtms = useMemo(() => {
@@ -106,7 +111,7 @@ function AtmLocator() {
 
     const normalizedQuery = query.toLowerCase();
 
-    const matchingAtm = demoAtms.find((atm) =>
+    const matchingAtm = atms.find((atm) =>
       `${atm.id} ${atm.name} ${atm.address}`
         .toLowerCase()
         .includes(normalizedQuery),
@@ -114,7 +119,7 @@ function AtmLocator() {
 
     selectionSourceRef.current = "search";
     setSelectedAtmId(matchingAtm?.id ?? null);
-  }, [urlSearchQuery]);
+  }, [urlSearchQuery, atms]);
 
   // Only global-search selections scroll to the matching directory row.
   // Directory button selections scroll to the map instead.
@@ -190,7 +195,7 @@ function AtmLocator() {
 
               <div>
                 <p className="text-xl font-bold leading-none text-[#173E70]">
-                  {demoAtms.length}
+                  {atms.length}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#667085]">
                   {content.demoNote}
@@ -238,7 +243,7 @@ function AtmLocator() {
                 <strong className="font-bold text-[#173E70]">
                   {filteredAtms.length}
                 </strong>{" "}
-                {content.of} {demoAtms.length} {content.atm}
+                {content.of} {atms.length} {content.atm}
               </span>
             </div>
           </div>
@@ -437,7 +442,7 @@ function AtmLocator() {
             <div className="flex flex-col gap-2 border-t border-[#E9EEEB] bg-[#FAFCFB] px-5 py-4 text-xs text-[#84908A] sm:flex-row sm:items-center sm:justify-between">
               <span>
                 {content.showing} {filteredAtms.length} {content.of}{" "}
-                {demoAtms.length} {content.atm}
+                {atms.length} {content.atm}
               </span>
 
               <span className="inline-flex items-center gap-1.5">

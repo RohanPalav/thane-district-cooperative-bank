@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { useManaged } from "../../context/PublicContent";
 
 import housingBanner from "../../assets/homepage/housing-loan-banner.png";
 import vehicleBanner from "../../assets/homepage/vehicle-loan-banner.png";
@@ -13,7 +16,8 @@ import educationBannerMobile from "../../assets/homepage/education-loan-banner-m
 import personalBannerMobile from "../../assets/homepage/personal-loan-banner-mobile.png";
 import agricultureBannerMobile from "../../assets/homepage/agriculture-loan-banner-mobile.png";
 
-const banners = [
+// Shown only if banners cannot be loaded from the server.
+const builtInBanners = [
   {
     src: housingBanner,
     mobileSrc: housingBannerMobile,
@@ -49,6 +53,12 @@ const banners = [
 function HeroCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const managed = useManaged("banner");
+  const banners = managed
+    ? managed.map((b) => ({ src: b.image, mobileSrc: b.mobileImage, alt: b.alt, name: b.name, link: b.link }))
+    : builtInBanners;
+  // The number of banners can change after content is published.
+  const current = activeIndex < banners.length ? activeIndex : 0;
 
   const showPrevious = () => {
     setActiveIndex((current) =>
@@ -61,14 +71,14 @@ function HeroCarousel() {
   };
 
   useEffect(() => {
-    if (isPaused) return undefined;
+    if (isPaused || banners.length < 2) return undefined;
 
     const interval = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % banners.length);
     }, 5500);
 
     return () => window.clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, banners.length]);
 
   return (
     <section
@@ -86,11 +96,12 @@ function HeroCarousel() {
       {/* Responsive banner container */}
       {/* <div className="group relative aspect-[3/1] w-full overflow-hidden bg-white max-[767px]:aspect-[4/5]"> */}
       <div className="group relative aspect-[3/1] w-full overflow-hidden bg-white max-[767px]:aspect-[6/7]">
-        {banners.map((banner, index) => (
+        {banners.map((banner, index) => {
+          const picture = (
           <picture
             key={banner.src}
             className={`absolute inset-0 block h-full w-full transition-opacity duration-700 ease-in-out ${
-              activeIndex === index
+              current === index
                 ? "opacity-100"
                 : "pointer-events-none opacity-0"
             }`}
@@ -105,10 +116,17 @@ function HeroCarousel() {
               className="h-full w-full object-contain max-[767px]:object-cover"
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "auto"}
-              aria-hidden={activeIndex !== index}
+              aria-hidden={current !== index}
             />
           </picture>
-        ))}
+          );
+          if (!banner.link || current !== index) return picture;
+          return banner.link.startsWith("/") ? (
+            <Link key={banner.src} to={banner.link} aria-label={banner.name}>{picture}</Link>
+          ) : (
+            <a key={banner.src} href={banner.link} aria-label={banner.name} target="_blank" rel="noopener noreferrer">{picture}</a>
+          );
+        })}
 
         {/* Previous button */}
         <button
@@ -139,9 +157,9 @@ function HeroCarousel() {
             type="button"
             onClick={() => setActiveIndex(index)}
             aria-label={`Show ${banner.name} banner`}
-            aria-current={activeIndex === index ? "true" : undefined}
+            aria-current={current === index ? "true" : undefined}
             className={`h-2.5 rounded-full border border-[#173E70]/30 transition-all duration-300 ${
-              activeIndex === index
+              current === index
                 ? "w-7 bg-[#173E70]"
                 : "w-2.5 bg-white hover:bg-[#DCE5F1]"
             }`}

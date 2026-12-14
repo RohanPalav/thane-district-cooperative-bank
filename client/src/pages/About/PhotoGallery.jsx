@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Images, Maximize2 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { useManaged } from "../../context/PublicContent";
 
 // GALLERY PHOTOGRAPHS
 import gallery01 from "../../assets/about/gallery/gallery-01.jpg";
@@ -19,7 +20,8 @@ import gallery12 from "../../assets/about/gallery/gallery-12.jpg";
 import gallery13 from "../../assets/about/gallery/gallery-13.jpg";
 import gallery14 from "../../assets/about/gallery/gallery-14.jpg";
 
-const galleryImages = [
+// Shown only if the gallery cannot be loaded from the server.
+const builtInImages = [
   gallery01,
   gallery02,
   gallery03,
@@ -42,6 +44,8 @@ function PhotoGallery() {
   const isMarathi = language === "mr";
 
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const managed = useManaged("gallery_photo");
+  const galleryImages = managed ? managed.map((photo) => photo.image) : builtInImages;
 
   const isLightboxOpen = selectedIndex !== null;
 

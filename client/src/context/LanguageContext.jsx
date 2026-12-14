@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { translations } from "../locales/translations";
+import { pickText, useManaged } from "./PublicContent";
 
 const LanguageContext = createContext(null);
 
@@ -8,6 +9,10 @@ export function LanguageProvider({ children }) {
     const savedLanguage = localStorage.getItem("thane-bank-language");
     return savedLanguage === "mr" ? "mr" : "en";
   });
+
+  // Wording staff have changed and published takes the place of the built-in wording.
+  const managed = useManaged("website_text");
+  const overrides = useMemo(() => new Map((managed ?? []).map((entry) => [entry.key, entry.text])), [managed]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -24,9 +29,11 @@ export function LanguageProvider({ children }) {
     () => ({
       language,
       changeLanguage,
-      t: (key) => translations[language][key] ?? key,
+      t: (key) => pickText(overrides.get(key), language) || (translations[language][key] ?? key),
+      // For wording kept beside a component rather than in the translation file.
+      text: (key, fallback) => pickText(overrides.get(key), language) || fallback,
     }),
-    [language],
+    [language, overrides],
   );
 
   return (

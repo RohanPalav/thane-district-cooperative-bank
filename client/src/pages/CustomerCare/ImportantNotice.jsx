@@ -1,5 +1,69 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { FileText, Landmark } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged } from "../../context/PublicContent";
+
+function NoticeCard({ notice, content, isMarathi }) {
+  return (
+        <section
+          id={notice.id}
+          aria-label={notice.label}
+          className="scroll-mt-48 overflow-hidden rounded-2xl border border-[#E7ECE9] bg-white shadow-[0_8px_28px_rgba(23,62,112,0.06)]"
+        >
+          {/* Greeting */}
+          <div className="flex items-center gap-4 border-b border-[#E7ECE9] bg-[#F5FAF6] px-5 py-6 sm:px-9 sm:py-7">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E5F3EA] text-[#25845d]">
+              <Landmark size={24} strokeWidth={1.8} />
+            </div>
+
+            <p className="text-lg font-semibold text-[#173E70] sm:text-xl">
+              {notice.greeting}
+            </p>
+          </div>
+
+          {/* Notice content */}
+          <div className="space-y-7 px-5 py-8 sm:px-9 sm:py-10 lg:px-12">
+            {notice.paragraphs.map((paragraph, index) => (
+              <p
+                key={index}
+                className="text-base font-medium leading-8 text-[#40566C] sm:text-lg sm:leading-9"
+              >
+                {paragraph}
+              </p>
+            ))}
+            {notice.image && <img src={notice.image} alt="" className="mx-auto max-h-[520px] rounded-xl" />}
+            {notice.attachment && (
+              <a href={notice.attachment} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#173E70] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#25845d]">
+                <FileText size={17} />
+                {isMarathi ? "पीडीएफ उघडा" : "Open PDF"}
+              </a>
+            )}
+          </div>
+
+          {/* Signature */}
+          {notice.designation && (
+          <div className="border-t border-[#E7ECE9] bg-[#F5FAF6] px-5 py-7 sm:px-9 sm:py-9">
+            <div className="ml-auto flex max-w-md flex-col items-center rounded-xl border border-[#DCEBE1] bg-white px-5 py-7 text-center shadow-sm">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3EA] text-[#25845d]">
+                <FileText size={21} />
+              </div>
+
+              <p className="text-lg font-bold text-[#173E70] sm:text-xl">
+                {notice.designation}
+              </p>
+
+              <div className="my-4 h-1 w-12 rounded-full bg-[#25845d]" />
+
+              <p className="text-sm font-semibold leading-7 text-[#40566C] sm:text-base">
+                {content.bankName}
+              </p>
+            </div>
+          </div>
+          )}
+        </section>
+  );
+}
 
 function ImportantNotice() {
   const { language } = useLanguage();
@@ -28,6 +92,32 @@ function ImportantNotice() {
         designation: "Chief Executive Officer",
         bankName: "The Thane District Central Co-Op Bank Ltd",
       };
+
+  const managedNotices = useManaged("notice");
+  const ticker = useManaged("ticker");
+  const { hash } = useLocation();
+
+  const paragraphsOf = (value) => value.split(/\n{2,}/).filter(Boolean);
+  const cards = [
+    // Announcements that carry more detail are opened from the news ticker.
+    ...(ticker ?? [])
+      .filter((item) => pickText(item.details, language) || item.image)
+      .map((item) => ({ id: `news-${item.id}`, label: pickText(item.message, language), greeting: pickText(item.message, language), paragraphs: paragraphsOf(pickText(item.details, language)), image: item.image })),
+    ...(managedNotices
+      ? managedNotices.map((item) => ({
+          id: `notice-${item.id}`,
+          label: pickText(item.title, language),
+          greeting: pickText(item.greeting, language) || pickText(item.title, language),
+          paragraphs: paragraphsOf(pickText(item.body, language)),
+          designation: pickText(item.signatory, language),
+          attachment: item.attachment,
+        }))
+      : [{ id: "notice", label: content.title, greeting: content.greeting, paragraphs: content.paragraphs, designation: content.designation }]),
+  ];
+
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [hash, cards.length]);
 
   return (
     <main
@@ -60,53 +150,15 @@ function ImportantNotice() {
           </h1>
         </div>
 
-        {/* Notice card */}
-        <section
-          aria-label={content.title}
-          className="overflow-hidden rounded-2xl border border-[#E7ECE9] bg-white shadow-[0_8px_28px_rgba(23,62,112,0.06)]"
-        >
-          {/* Greeting */}
-          <div className="flex items-center gap-4 border-b border-[#E7ECE9] bg-[#F5FAF6] px-5 py-6 sm:px-9 sm:py-7">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E5F3EA] text-[#25845d]">
-              <Landmark size={24} strokeWidth={1.8} />
-            </div>
+        {cards.length === 0 && managedNotices !== null && (
+          <p className="text-base font-medium text-[#52677C]">{isMarathi ? "सध्या कोणतीही सूचना नाही." : "There are no notices at present."}</p>
+        )}
 
-            <p className="text-lg font-semibold text-[#173E70] sm:text-xl">
-              {content.greeting}
-            </p>
-          </div>
-
-          {/* Notice content */}
-          <div className="space-y-7 px-5 py-8 sm:px-9 sm:py-10 lg:px-12">
-            {content.paragraphs.map((paragraph, index) => (
-              <p
-                key={index}
-                className="text-base font-medium leading-8 text-[#40566C] sm:text-lg sm:leading-9"
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
-
-          {/* Signature */}
-          <div className="border-t border-[#E7ECE9] bg-[#F5FAF6] px-5 py-7 sm:px-9 sm:py-9">
-            <div className="ml-auto flex max-w-md flex-col items-center rounded-xl border border-[#DCEBE1] bg-white px-5 py-7 text-center shadow-sm">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3EA] text-[#25845d]">
-                <FileText size={21} />
-              </div>
-
-              <p className="text-lg font-bold text-[#173E70] sm:text-xl">
-                {content.designation}
-              </p>
-
-              <div className="my-4 h-1 w-12 rounded-full bg-[#25845d]" />
-
-              <p className="text-sm font-semibold leading-7 text-[#40566C] sm:text-base">
-                {content.bankName}
-              </p>
-            </div>
-          </div>
-        </section>
+        <div className="space-y-8">
+          {cards.map((notice) => (
+            <NoticeCard key={notice.id} notice={notice} content={content} isMarathi={isMarathi} />
+          ))}
+        </div>
       </div>
     </main>
   );

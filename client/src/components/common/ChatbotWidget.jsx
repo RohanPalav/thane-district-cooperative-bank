@@ -20,7 +20,10 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged } from "../../context/PublicContent";
+import { RichText } from "../../utils/richText";
 import "./ChatbotWidget.css";
+import { openContactForm } from "../../utils/contactForm";
 
 const TYPE_SPEED = 19;
 const QUESTION_DELAY = 260;
@@ -361,7 +364,29 @@ function ChatbotWidget() {
     },
   };
 
-  const currentContent = isMarathi ? content.mr : content.en;
+  const managedQuestions = useManaged("chatbot");
+  const builtInContent = isMarathi ? content.mr : content.en;
+  // Staff manage the questions; the built-in ones show only if they cannot be loaded.
+  const currentContent = managedQuestions
+    ? {
+        ...builtInContent,
+        questions: managedQuestions.map((item) => ({
+          id: item.id,
+          question: pickText(item.question, language),
+          answer: (
+            <>
+              {/* Called as a function so the typing animation can walk the elements it returns. */}
+              {RichText({ text: pickText(item.answer, language), linkClass: "chatbot-answer-link" })}
+              {item.linkPath && pickText(item.linkLabel, language) && (
+                <Link to={item.linkPath} className="chatbot-answer-link mt-3">
+                  {pickText(item.linkLabel, language)} <ChevronRight size={16} />
+                </Link>
+              )}
+            </>
+          ),
+        })),
+      }
+    : builtInContent;
 
   const clearTimers = () => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -474,7 +499,7 @@ function ChatbotWidget() {
   };
 
   const handleGetInTouch = () => {
-    window.dispatchEvent(new Event("tdcc-open-contact-form"));
+    openContactForm();
   };
 
   const activeQuestion = currentContent.questions.find(

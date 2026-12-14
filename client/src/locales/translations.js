@@ -706,7 +706,7 @@ export const translations = {
 
     registerFormTitle: "Register Services",
     registerFormDescription:
-      "Leave your details below. This demonstration form does not send or store your information.",
+      "Leave your details below and our team will contact you.",
     registerCustomerNumber: "Customer Number",
     registerAccountNumber: "Account Number",
     registerCustomerName: "Customer Name",
@@ -723,7 +723,7 @@ export const translations = {
 
     contactLayoutFormTitle: "Contact Layout",
     contactLayoutFormDescription:
-      "Leave your details below. This demonstration form does not send or store your information.",
+      "Leave your details below and our team will contact you.",
     contactLayoutName: "Name",
     contactLayoutEmail: "Email",
     contactLayoutContactNo: "Contact No",
@@ -1683,7 +1683,7 @@ export const translations = {
 
     registerFormTitle: "सेवांची नोंदणी",
     registerFormDescription:
-      "कृपया खाली आपली माहिती भरा. हा प्रात्यक्षिक फॉर्म आपली माहिती पाठवत किंवा साठवत नाही.",
+      "कृपया खाली आपली माहिती भरा, आमची टीम आपल्याशी संपर्क साधेल.",
     registerCustomerNumber: "ग्राहक क्रमांक",
     registerAccountNumber: "खाते क्रमांक",
     registerCustomerName: "ग्राहकाचे नाव",
@@ -1700,7 +1700,7 @@ export const translations = {
 
     contactLayoutFormTitle: "संपर्क फॉर्म",
     contactLayoutFormDescription:
-      "कृपया खाली आपली माहिती भरा. हा प्रात्यक्षिक फॉर्म आपली माहिती पाठवत किंवा साठवत नाही.",
+      "कृपया खाली आपली माहिती भरा, आमची टीम आपल्याशी संपर्क साधेल.",
     contactLayoutName: "नाव",
     contactLayoutEmail: "ई-मेल",
     contactLayoutContactNo: "संपर्क क्रमांक",

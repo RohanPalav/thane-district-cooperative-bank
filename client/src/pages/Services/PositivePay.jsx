@@ -1,5 +1,6 @@
 import { Download, FileText, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
+import { useSiteFile } from "../../context/PublicContent";
 
 import chequeBanner from "../../assets/homepage/positive-pay-cheque-banner.png";
 
@@ -28,6 +29,7 @@ const documents = {
 
 function PositivePay() {
   const { language } = useLanguage();
+  const siteFile = useSiteFile();
   const isMarathi = language === "mr";
   const pageDocuments = isMarathi ? documents.mr : documents.en;
 
@@ -93,7 +95,7 @@ function PositivePay() {
             {pageDocuments.map((document) => (
               <a
                 key={document.file}
-                href={document.file}
+                href={siteFile(document.file)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${document.label} - opens in a new tab`}

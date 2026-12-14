@@ -11,10 +11,15 @@ import {
 
 import { useLanguage } from "../../context/LanguageContext";
 import { demoBranches } from "../../data/locatorDemoData";
+import { useManaged } from "../../context/PublicContent";
+import { toLocations } from "../../utils/locations";
 import BranchMap from "../../components/sections/BranchMap";
 
 function BranchLocator() {
   const { language } = useLanguage();
+  const managed = useManaged("branch");
+  // Staff manage the list; the built-in selection shows only if it cannot be loaded.
+  const branches = useMemo(() => (managed ? toLocations(managed) : demoBranches), [managed]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlSearchQuery = searchParams.get("search") || "";
@@ -81,9 +86,9 @@ function BranchLocator() {
   const filteredBranches = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    if (!query) return demoBranches;
+    if (!query) return branches;
 
-    return demoBranches.filter((branch) =>
+    return branches.filter((branch) =>
       [
         branch.id,
         branch.name,
@@ -96,11 +101,11 @@ function BranchLocator() {
         .toLowerCase()
         .includes(query),
     );
-  }, [searchQuery]);
+  }, [searchQuery, branches]);
 
   const selectedBranch = useMemo(
-    () => demoBranches.find((branch) => branch.id === selectedBranchId) || null,
-    [selectedBranchId],
+    () => branches.find((branch) => branch.id === selectedBranchId) || null,
+    [selectedBranchId, branches],
   );
 
   const mapBranches = useMemo(() => {
@@ -123,7 +128,7 @@ function BranchLocator() {
 
     const normalizedQuery = query.toLowerCase();
 
-    const matchingBranch = demoBranches.find((branch) =>
+    const matchingBranch = branches.find((branch) =>
       [
         branch.id,
         branch.name,
@@ -139,7 +144,7 @@ function BranchLocator() {
 
     selectionSourceRef.current = "search";
     setSelectedBranchId(matchingBranch?.id ?? null);
-  }, [urlSearchQuery]);
+  }, [urlSearchQuery, branches]);
 
   // Only global-search selections scroll to the matching directory row.
   // Directory button selections scroll to the map instead.
@@ -216,7 +221,7 @@ function BranchLocator() {
 
               <div>
                 <p className="text-xl font-bold leading-none text-[#173E70]">
-                  {demoBranches.length}
+                  {branches.length}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#667085]">
                   {content.demoNote}
@@ -273,7 +278,7 @@ function BranchLocator() {
                 <p className="text-lg font-bold text-[#173E70]">
                   {filteredBranches.length}
                   <span className="ml-1 text-sm font-medium text-[#52677C]">
-                    {content.of} {demoBranches.length}
+                    {content.of} {branches.length}
                   </span>
                 </p>
               </div>
@@ -491,7 +496,7 @@ function BranchLocator() {
             <div className="flex flex-col gap-2 border-t border-[#E8EDE9] bg-[#FAFCFB] px-5 py-4 text-xs text-[#84908A] sm:flex-row sm:items-center sm:justify-between">
               <span>
                 {content.showing} {filteredBranches.length} {content.of}{" "}
-                {demoBranches.length} {content.branch}
+                {branches.length} {content.branch}
               </span>
 
               <span className="inline-flex items-center gap-1.5">

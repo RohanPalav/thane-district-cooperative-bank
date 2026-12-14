@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { pickText, useManaged, useSiteFile } from "../../context/PublicContent";
 import "./QuickLinks.css";
 
 const quickLinkGroups = {
@@ -227,7 +228,22 @@ function QuickLinks() {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
-  const groups = quickLinkGroups[language] || quickLinkGroups.en;
+  const builtIn = quickLinkGroups[language] || quickLinkGroups.en;
+  const managed = useManaged("quick_link");
+  const siteFile = useSiteFile();
+  // Headings and icons stay as designed; staff manage the links inside each group.
+  const groups = builtIn.map((group, index) => ({
+    ...group,
+    links: managed
+      ? managed
+          .filter((entry) => entry.group === String(index))
+          .map((entry) => {
+            const url = entry.file || entry.url;
+            const type = entry.file || url.endsWith(".pdf") ? "pdf" : url.startsWith("/") ? "internal" : "external";
+            return { label: pickText(entry.label, language), url, type };
+          })
+      : group.links,
+  }));
   const content = sectionContent[language] || sectionContent.en;
 
   useEffect(() => {
@@ -360,7 +376,7 @@ function QuickLinks() {
                     ) : (
                       <a
                         key={link.label}
-                        href={link.url}
+                        href={siteFile(link.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${link.label} - ${

@@ -10,8 +10,10 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
+import { useManaged } from "../../context/PublicContent";
 
-const loanRates = [
+// Shown only if the rates cannot be loaded from the server.
+const builtInRates = [
   {
     id: 1,
     name: "Vehicle Loan (Motor Cycle)",
@@ -213,6 +215,11 @@ function InterestRates() {
 
   const isMarathi = language === "mr";
   const t = isMarathi ? content.mr : content.en;
+  const managed = useManaged("interest_rate");
+  const loanRates = useMemo(
+    () => (managed ? managed.map((r) => ({ id: r.id, name: r.name.en, mr: r.name.mr || r.name.en, rate: r.rate, method: r.method })) : builtInRates),
+    [managed],
+  );
 
   const filteredRates = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
@@ -224,7 +231,7 @@ function InterestRates() {
         .toLowerCase()
         .includes(query),
     );
-  }, [searchTerm]);
+  }, [searchTerm, loanRates]);
 
   return (
     <main
