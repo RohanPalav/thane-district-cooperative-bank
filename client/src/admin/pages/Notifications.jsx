@@ -18,6 +18,7 @@ const types = {
 const changed = () => window.dispatchEvent(new Event("tdcc-notifications-changed"));
 
 export function NotificationList() {
+  const { user } = useAuth();
   const [filter, setFilter] = useState("all");
   const [type, setType] = useState("");
   const [page, setPage] = useState(1);

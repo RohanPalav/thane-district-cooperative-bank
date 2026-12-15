@@ -30,6 +30,10 @@ function HousingLoan() {
       label: "housingLoanRepayment",
       value: ["housingLoanRepaymentValue"],
     },
+    {
+      label: "housingLoanDocuments",
+      value: ["housingLoanDocument1", "housingLoanDocument2", "housingLoanDocument3", "housingLoanDocument4", "housingLoanDocument5", "housingLoanDocument6"],
+    },
   ];
 
   return (

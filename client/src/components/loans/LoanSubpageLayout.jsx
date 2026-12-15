@@ -17,6 +17,7 @@ import {
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
 import { pickText, useManaged } from "../../context/PublicContent";
+import { withDocumentsRow } from "../../utils/documentsText";
 
 const floatingIcons = [
   {
@@ -88,7 +89,7 @@ function LoanSubpageLayout({ titleKey, details = [] }) {
   // Managed details replace the built-in ones. A product that staff have archived is no longer described.
   const title = product ? pickText(product.name, language) : titleKey ? t(titleKey) : products?.length === 0 ? "" : t("pageNotFound");
   const rows = product
-    ? product.sections.map((s, i) => ({ id: i, label: pickText(s.label, language), values: pickText(s.text, language).split("\n").filter(Boolean) }))
+    ? withDocumentsRow(product.sections, titleKey).map((s, i) => ({ id: i, label: pickText(s.label, language), values: pickText(s.text, language).split("\n").filter(Boolean) }))
     : products?.length
       ? []
       : details.map((d) => ({ id: d.label, label: t(d.label), values: d.value.map((key) => t(key)) }));

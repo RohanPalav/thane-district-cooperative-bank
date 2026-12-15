@@ -12,14 +12,14 @@ import {
 import { useLanguage } from "../../context/LanguageContext";
 import { demoAtms } from "../../data/locatorDemoData";
 import { useManaged } from "../../context/PublicContent";
-import { toLocations } from "../../utils/locations";
+import { inLanguage, toLocations } from "../../utils/locations";
 import AtmMap from "../../components/sections/AtmMap";
 
 function AtmLocator() {
   const { language } = useLanguage();
   const managed = useManaged("atm");
   // Staff manage the list; the built-in selection shows only if it cannot be loaded.
-  const atms = useMemo(() => (managed ? toLocations(managed) : demoAtms), [managed]);
+  const atms = useMemo(() => inLanguage(managed ? toLocations(managed) : demoAtms, language), [managed, language]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlSearchQuery = searchParams.get("search") || "";

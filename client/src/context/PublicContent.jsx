@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { knownMarathi } from "../data/knownMarathi";
 import { api } from "../services/apiClient";
 
 /**
@@ -41,7 +42,8 @@ export function useManaged(type) {
 }
 
 /** The text in the visitor's language, falling back to English. */
-export const pickText = (value, language) => value?.[language] || value?.en || "";
+export const pickText = (value, language) =>
+  typeof value === "string" ? (language === "mr" && knownMarathi.get(value)) || value : value?.[language] || value?.en || "";
 
 /** Returns the current address for a file or picture the website links to by a fixed path. */
 export function useSiteFile() {

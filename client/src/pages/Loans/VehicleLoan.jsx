@@ -26,6 +26,10 @@ function VehicleLoan() {
       label: "vehicleLoanRepayment",
       value: ["vehicleLoanRepaymentValue"],
     },
+    {
+      label: "vehicleLoanDocuments",
+      value: ["vehicleLoanDocument1", "vehicleLoanDocument2", "vehicleLoanDocument3", "vehicleLoanDocument4", "vehicleLoanDocument5"],
+    },
   ];
 
   return (

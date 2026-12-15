@@ -22,6 +22,10 @@ function GoldLoan() {
       label: "goldLoanSecurity",
       value: ["goldLoanSecurityValue"],
     },
+    {
+      label: "goldLoanDocuments",
+      value: ["goldLoanDocument1", "goldLoanDocument2", "goldLoanDocument3"],
+    },
   ];
 
   return (

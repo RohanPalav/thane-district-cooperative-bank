@@ -194,17 +194,17 @@ export const leadershipContent = {
       "बँकेच्या यशामध्ये आमच्या नेतृत्वाची महत्त्वपूर्ण भूमिका आहे. अनुभव, समर्पण आणि समाजसेवेची बांधिलकी या मूल्यांच्या आधारावर आमचे नेतृत्व कार्यरत आहे.",
     officials: [
       {
-        name: "Mr. Arun Balu Patil",
+        name: "श्री. अरुण बाळू पाटील",
         designation: "अध्यक्ष",
         image: chairmanImage,
       },
       {
-        name: "Mrs. Bhagyashree Nilesh Bhoir",
+        name: "श्रीमती भाग्यश्री निलेश भोईर",
         designation: "उपाध्यक्ष",
         image: viceChairmanImage,
       },
       {
-        name: "Shrikant Patare",
+        name: "श्रीकांत पाटरे",
         designation: "मुख्य कार्यकारी अधिकारी",
         image: ceoImage,
       },

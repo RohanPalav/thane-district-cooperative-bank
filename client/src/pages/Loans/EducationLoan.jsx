@@ -22,6 +22,10 @@ function EducationLoan() {
       label: "educationLoanInterestRates",
       value: ["educationLoanInterestRatesValue"],
     },
+    {
+      label: "educationLoanDocuments",
+      value: ["educationLoanDocument1", "educationLoanDocument2", "educationLoanDocument3", "educationLoanDocument4", "educationLoanDocument5", "educationLoanDocument6"],
+    },
   ];
 
   return (

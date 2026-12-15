@@ -26,7 +26,10 @@ function RecurringAccount() {
     "recurringTermForm15",
   ];
 
-  const content = activeTab === "features" ? features : terms;
+  const documents = ["recurringDocument1", "recurringDocument2", "recurringDocument3"];
+
+  const content =
+    activeTab === "features" ? features : activeTab === "documents" ? documents : terms;
 
   const sidebarNavigation = (
     <div className="mt-8 flex w-full flex-col gap-2">
@@ -42,6 +45,22 @@ function RecurringAccount() {
         {t("recurringFeaturesTab")}
 
         {activeTab === "features" && (
+          <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#25845d]" />
+        )}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setActiveTab("documents")}
+        className={`relative rounded-xl px-5 py-4 text-center font-semibold transition-all duration-300 ${
+          activeTab === "documents"
+            ? "bg-white text-[#173E70] shadow-[0_5px_18px_rgba(23,62,112,0.07)]"
+            : "text-[#687585] hover:bg-white/60 hover:text-[#25845d]"
+        }`}
+      >
+        {t("recurringDocumentsTab")}
+
+        {activeTab === "documents" && (
           <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#25845d]" />
         )}
       </button>
@@ -87,7 +106,9 @@ function RecurringAccount() {
           <h2 className="mt-3 text-2xl font-bold text-[#173E70] sm:text-3xl">
             {activeTab === "features"
               ? t("recurringFeaturesTab")
-              : t("recurringTermsTab")}
+              : activeTab === "documents"
+                ? t("recurringDocumentsTab")
+                : t("recurringTermsTab")}
           </h2>
 
           <div className="mt-4 h-[3px] w-12 rounded-full bg-[#25845d]" />

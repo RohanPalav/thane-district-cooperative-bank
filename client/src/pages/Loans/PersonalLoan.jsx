@@ -18,6 +18,10 @@ function PersonalLoan() {
       label: "personalLoanRepayment",
       value: ["personalLoanRepaymentValue"],
     },
+    {
+      label: "personalLoanDocuments",
+      value: ["personalLoanDocument1", "personalLoanDocument2", "personalLoanDocument3", "personalLoanDocument4"],
+    },
   ];
 
   return (

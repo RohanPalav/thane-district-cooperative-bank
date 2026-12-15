@@ -194,8 +194,8 @@ export const contentTypes: ContentType[] = [
     description: "Branch locator.",
     titleField: "name",
     fields: [
-      { key: "name", label: "Branch name", kind: "text", required: true },
-      { key: "address", label: "Address", kind: "textarea", required: true },
+      bi("name", "Branch name"),
+      bi("address", "Address", "textarea"),
       { key: "phone", label: "Phone", kind: "text", max: 120 },
       { key: "ifsc", label: "IFSC code", kind: "text", required: true, max: 11 },
       { key: "branchCode", label: "Branch code", kind: "text", required: true, max: 10 },
@@ -208,7 +208,7 @@ export const contentTypes: ContentType[] = [
     singular: "ATM",
     description: "ATM locator.",
     titleField: "name",
-    fields: [{ key: "name", label: "ATM name", kind: "text", required: true }, { key: "address", label: "Address", kind: "textarea", required: true }, { key: "phone", label: "Contact phone", kind: "text", max: 120 }, ...locationFields],
+    fields: [bi("name", "ATM name"), bi("address", "Address", "textarea"), { key: "phone", label: "Contact phone", kind: "text", max: 120 }, ...locationFields],
   },
   {
     type: "leader",
@@ -216,7 +216,7 @@ export const contentTypes: ContentType[] = [
     singular: "leader",
     description: "The leadership cards on the home page.",
     titleField: "name",
-    fields: [{ key: "name", label: "Name", kind: "text", required: true }, bi("designation", "Designation"), { key: "photo", label: "Photograph", kind: "image", required: true }, order],
+    fields: [bi("name", "Name"), bi("designation", "Designation"), { key: "photo", label: "Photograph", kind: "image", required: true }, order],
   },
   {
     type: "board_member",

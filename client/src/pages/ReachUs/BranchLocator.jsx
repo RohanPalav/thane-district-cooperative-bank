@@ -12,14 +12,14 @@ import {
 import { useLanguage } from "../../context/LanguageContext";
 import { demoBranches } from "../../data/locatorDemoData";
 import { useManaged } from "../../context/PublicContent";
-import { toLocations } from "../../utils/locations";
+import { inLanguage, toLocations } from "../../utils/locations";
 import BranchMap from "../../components/sections/BranchMap";
 
 function BranchLocator() {
   const { language } = useLanguage();
   const managed = useManaged("branch");
   // Staff manage the list; the built-in selection shows only if it cannot be loaded.
-  const branches = useMemo(() => (managed ? toLocations(managed) : demoBranches), [managed]);
+  const branches = useMemo(() => inLanguage(managed ? toLocations(managed) : demoBranches, language), [managed, language]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlSearchQuery = searchParams.get("search") || "";

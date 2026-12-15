@@ -5,6 +5,7 @@ import { api, setCsrfToken } from "../../services/apiClient";
 import { useAuth } from "../auth";
 import { JUST_SIGNED_IN } from "../components/signInFlag";
 import { Alert, Input, useAction } from "../components/ui";
+import OtpInput from "../components/OtpInput";
 
 const logo = "/tdcc-bank-logo.png";
 
@@ -123,7 +124,7 @@ export default function Login() {
             ) : (
               <form onSubmit={submitOtp} className="space-y-5" noValidate>
                 <Alert error={error} />
-                <Input label="6-digit OTP" placeholder="Enter the OTP" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={form.otp} onChange={set("otp")} error={fields.otp} required autoFocus />
+                <OtpInput label="6-digit OTP" value={form.otp} onChange={(otp) => setForm((f) => ({ ...f, otp }))} error={fields.otp} autoFocus />
                 <button type="submit" className="adm-btn adm-btn-primary adm-login-submit" disabled={busy}><ShieldCheck size={18} /> Verify and sign in</button>
                 <button type="button" className="adm-btn adm-btn-secondary w-full" onClick={startAgain}>Start again</button>
               </form>

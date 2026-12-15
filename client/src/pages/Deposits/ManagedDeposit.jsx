@@ -3,13 +3,15 @@ import { useLocation } from "react-router-dom";
 import { CalendarDays, CircleArrowRight, FileText, Landmark, PiggyBank, Wallet } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
+import { translations } from "../../locales/translations";
+import { withDocumentsTab } from "../../utils/documentsText";
 import { pickText, useManaged } from "../../context/PublicContent";
 import DepositSubpageLayout from "../../components/deposit/DepositSubpageLayout";
 
 // Presentation the original pages have around their lists. The wording is editable under "Website wording".
 const pageExtras = {
-  "savings-account": { Icon: PiggyBank, leadLine: 1 },
-  "current-account": { Icon: Wallet, tabIntro: { 1: "currentEligibilityIntroduction" }, headings: { 2: "currentTermsHeading" } },
+  "savings-account": { Icon: PiggyBank, leadLine: "savingsEligibilityTab" },
+  "current-account": { Icon: Wallet, tabIntro: { currentEligibilityTab: "currentEligibilityIntroduction" }, headings: { currentTermsTab: "currentTermsHeading" } },
   "recurring-account": { Icon: CalendarDays, pageIntro: "recurringIntroduction" },
 };
 
@@ -26,15 +28,17 @@ export default function ManagedDeposit({ children }) {
   if (children && !product?.sections.length) return children;
 
   const extras = pageExtras[slug] ?? {};
-  const sections = product?.sections ?? [];
+  const sections = withDocumentsTab(product?.sections ?? [], slug.split("-")[0]);
   const index = active < sections.length ? active : 0;
   const section = sections[index];
   const title = product ? pickText(product.name, language) : products?.length === 0 ? "" : t("pageNotFound");
 
   let lines = section ? pickText(section.text, language).split("\n").filter(Boolean) : [];
-  let intro = extras.tabIntro?.[index] ? t(extras.tabIntro[index]) : "";
-  if (extras.leadLine === index) [intro, ...lines] = lines;
-  const heading = extras.headings?.[index] ? t(extras.headings[index]) : pickText(section?.label, language);
+  // The extras belong to a tab by its name, so a Documents tab placed between the others changes nothing.
+  const named = (table) => Object.entries(table ?? {}).find(([tabKey]) => section?.label?.en === translations.en[tabKey])?.[1];
+  let intro = named(extras.tabIntro) ? t(named(extras.tabIntro)) : "";
+  if (extras.leadLine && section?.label?.en === translations.en[extras.leadLine]) [intro, ...lines] = lines;
+  const heading = named(extras.headings) ? t(named(extras.headings)) : pickText(section?.label, language);
   const summary = !extras.Icon && product ? pickText(product.summary, language) : "";
 
   const tabs = sections.length > 0 && (

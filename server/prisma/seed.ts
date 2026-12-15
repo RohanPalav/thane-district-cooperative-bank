@@ -157,25 +157,26 @@ async function main() {
       return Object.fromEntries(names.map((n) => [n, new Function(`return ${source.match(new RegExp(`const ${n} = (\\[[\\s\\S]*?\\]);`))![1]}`)() as string[]]));
     };
     const section = (label: string, keys: string[]) => ({ label: tr(label), text: lines(keys) });
-    const savings = await read("SavingsAccount", ["features", "eligibility"]);
-    const current = await read("CurrentAccount", ["features", "eligibility", "terms"]);
-    const recurring = await read("RecurringAccount", ["features", "terms"]);
-    const recurringSource = await readFile(path.join(clientRoot, "src/pages/Deposits/RecurringAccount.jsx"), "utf8");
-    const recurringTabs = [...new Set([...recurringSource.matchAll(/t\("(recurring\w*(?:Tab|Heading))"\)/g)].map((m) => m[1]))];
+    const savings = await read("SavingsAccount", ["features", "eligibility", "documents"]);
+    const current = await read("CurrentAccount", ["features", "eligibility", "documents", "terms"]);
+    const recurring = await read("RecurringAccount", ["features", "documents", "terms"]);
     const product = (slug: string, key: string, summaryKey: string, sections: unknown[]) => ({ key: slug, data: { name: tr(key), summary: tr(summaryKey), sections } });
     return [
       product("savings-account", "savingsAccount", "savingsCardDescription", [
         section("savingsFeaturesTab", savings.features),
         section("savingsEligibilityTab", ["savingsEligibilityIntroduction", ...savings.eligibility]),
+        section("savingsDocumentsTab", savings.documents),
       ]),
       product("current-account", "currentAccount", "currentCardDescription", [
         section("currentFeaturesTab", current.features),
         section("currentEligibilityTab", current.eligibility),
+        section("currentDocumentsTab", current.documents),
         section("currentTermsTab", current.terms),
       ]),
       product("recurring-account", "recurringAccount", "recurringCardDescription", [
-        section(recurringTabs[0] ?? "recurringFeaturesTab", recurring.features),
-        section(recurringTabs[1] ?? "recurringTermsTab", recurring.terms),
+        section("recurringFeaturesTab", recurring.features),
+        section("recurringDocumentsTab", recurring.documents),
+        section("recurringTermsTab", recurring.terms),
       ]),
       product("term-deposit", "termDeposit", "termCardDescription", []),
     ];
@@ -192,7 +193,8 @@ async function main() {
   // The website shows the current selection. The rest of the full lists wait as drafts for review.
   await importType("branch", async () => {
     const { branches } = await readConstants("data/branchData.js", ["branches"]);
-    const shape = (b: any, extra: object) => ({ name: b.name, address: b.address, phone: b.phone ?? "", ifsc: b.ifsc, branchCode: b.branchCode, ...extra });
+    const text = (v: any) => (typeof v === "string" ? both(v) : v);
+    const shape = (b: any, extra: object) => ({ name: text(b.name), address: text(b.address), phone: b.phone ?? "", ifsc: b.ifsc, branchCode: b.branchCode, ...extra });
     const shown = new Set(demoBranches.map((b: any) => b.ifsc));
     return [
       ...demoBranches.map((b: any) => ({ data: shape(b, location(b)) })),
@@ -202,10 +204,10 @@ async function main() {
   await importType("atm", async () => {
     const { atms } = await readConstants("data/atmData.js", ["atms"]);
     const norm = (s: string) => s.trim().toLowerCase();
-    const shown = new Set(demoAtms.map((a: any) => norm(a.name)));
+    const shown = new Set(demoAtms.map((a: any) => norm(a.name.en)));
     return [
       ...demoAtms.map((a: any) => ({ data: { name: a.name, address: a.address, ...location(a) } })),
-      ...atms.filter((a: any) => !shown.has(norm(a.name))).map((a: any) => ({ data: { name: a.name, address: a.address }, draft: true })),
+      ...atms.filter((a: any) => !shown.has(norm(a.name))).map((a: any) => ({ data: { name: both(a.name), address: both(a.address) }, draft: true })),
     ];
   });
 
@@ -213,7 +215,7 @@ async function main() {
     const { leadershipContent } = await readConstants("data/homeContent.js", ["leadershipContent"]);
     return Promise.all(
       leadershipContent.en.officials.map(async (o: any, i: number) => ({
-        data: { name: o.name, designation: both(o.designation, leadershipContent.mr.officials[i].designation), photo: await file(o.image) },
+        data: { name: both(o.name, leadershipContent.mr.officials[i].name), designation: both(o.designation, leadershipContent.mr.officials[i].designation), photo: await file(o.image) },
       })),
     );
   });

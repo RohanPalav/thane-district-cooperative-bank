@@ -30,41 +30,36 @@ function SavingsAccount() {
     "savingsEligibilityOperation",
   ];
 
-  const information = activeTab === "features" ? features : eligibility;
+  const documents = ["savingsDocument1", "savingsDocument2", "savingsDocument3"];
+
+  const tabs = [
+    { id: "features", label: "savingsFeaturesTab", items: features },
+    { id: "eligibility", label: "savingsEligibilityTab", items: eligibility },
+    { id: "documents", label: "savingsDocumentsTab", items: documents },
+  ];
+  const current = tabs.find((tab) => tab.id === activeTab);
+  const information = current.items;
 
   const sidebarNavigation = (
     <div className="mt-8 flex w-full flex-col gap-2">
-      <button
-        type="button"
-        onClick={() => setActiveTab("features")}
-        className={`relative rounded-xl px-5 py-4 text-center font-semibold transition-all duration-300 ${
-          activeTab === "features"
-            ? "bg-white text-[#173E70] shadow-[0_5px_18px_rgba(23,62,112,0.07)]"
-            : "text-[#687585] hover:bg-white/60 hover:text-[#25845d]"
-        }`}
-      >
-        {t("savingsFeaturesTab")}
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => setActiveTab(tab.id)}
+          className={`relative rounded-xl px-5 py-4 text-center font-semibold transition-all duration-300 ${
+            activeTab === tab.id
+              ? "bg-white text-[#173E70] shadow-[0_5px_18px_rgba(23,62,112,0.07)]"
+              : "text-[#687585] hover:bg-white/60 hover:text-[#25845d]"
+          }`}
+        >
+          {t(tab.label)}
 
-        {activeTab === "features" && (
-          <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#25845d]" />
-        )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setActiveTab("eligibility")}
-        className={`relative rounded-xl px-5 py-4 text-center font-semibold transition-all duration-300 ${
-          activeTab === "eligibility"
-            ? "bg-white text-[#173E70] shadow-[0_5px_18px_rgba(23,62,112,0.07)]"
-            : "text-[#687585] hover:bg-white/60 hover:text-[#25845d]"
-        }`}
-      >
-        {t("savingsEligibilityTab")}
-
-        {activeTab === "eligibility" && (
-          <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#25845d]" />
-        )}
-      </button>
+          {activeTab === tab.id && (
+            <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#25845d]" />
+          )}
+        </button>
+      ))}
     </div>
   );
 
@@ -83,9 +78,7 @@ function SavingsAccount() {
           </p>
 
           <h2 className="mt-3 text-2xl font-bold text-[#173E70] sm:text-3xl">
-            {activeTab === "features"
-              ? t("savingsFeaturesTab")
-              : t("savingsEligibilityTab")}
+            {t(current.label)}
           </h2>
 
           <div className="mt-4 h-[3px] w-12 rounded-full bg-[#25845d]" />

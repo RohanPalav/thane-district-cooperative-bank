@@ -1,9 +1,11 @@
 export const demoAtms = [
   {
     id: 1,
-    name: "Vasai Road",
-    address:
-      "KUBER APARTMENT AMBADI ROAD, VASAI (W) TALUKA VASAI, PIN CODE-401202",
+    name: { en: "Vasai Road", mr: "वसई रोड" },
+    address: {
+      en: "KUBER APARTMENT AMBADI ROAD, VASAI (W) TALUKA VASAI, PIN CODE-401202",
+      mr: "कुबेर अपार्टमेंट, आंबाडी रोड, वसई (प.), तालुका वसई, पिन कोड-४०१२०२",
+    },
     latitude: 19.3872674,
     longitude: 72.8264687,
     googleMapsUrl:
@@ -11,9 +13,11 @@ export const demoAtms = [
   },
   {
     id: 2,
-    name: "Bordi",
-    address:
-      "TDCC BANK LTD., BORDI BAZAAR AT POST BORDI TAL – DAHANU DIST – PALGHAR. Pin Code-401701.",
+    name: { en: "Bordi", mr: "बोर्डी" },
+    address: {
+      en: "TDCC BANK LTD., BORDI BAZAAR AT POST BORDI TAL – DAHANU DIST – PALGHAR. Pin Code-401701.",
+      mr: "टीडीसीसी बँक लि., बोर्डी बाजार, मु. पो. बोर्डी, ता. डहाणू, जि. पालघर. पिन कोड-४०१७०१.",
+    },
     latitude: 20.1164757,
     longitude: 72.740819,
     googleMapsUrl:
@@ -21,9 +25,11 @@ export const demoAtms = [
   },
   {
     id: 3,
-    name: "Badlapur Ext. Counter",
-    address:
-      "THE THANE DISTRICT CENTRAL CO-OP BANK LTD AT POST BADLAPUR WEST TAL AMBARNATH DIST THANE. Pin Code-421503.",
+    name: { en: "Badlapur Ext. Counter", mr: "बदलापूर एक्सटेन्शन काउंटर" },
+    address: {
+      en: "THE THANE DISTRICT CENTRAL CO-OP BANK LTD AT POST BADLAPUR WEST TAL AMBARNATH DIST THANE. Pin Code-421503.",
+      mr: "द ठाणे डिस्ट्रिक्ट सेंट्रल को-ऑप. बँक लि., मु. पो. बदलापूर (प.), ता. अंबरनाथ, जि. ठाणे. पिन कोड-४२१५०३.",
+    },
     latitude: 19.1577942,
     longitude: 73.2648091,
     googleMapsUrl:
@@ -31,9 +37,11 @@ export const demoAtms = [
   },
   {
     id: 4,
-    name: "Palghar",
-    address:
-      "THE THANE DISTRICT CENTRAL CO-OP BANK LTD. KACHERI RD NEAR BHAWANI HARDWEAR AT POST/TAL/DIST/PALGHAR. Pin Code-401404.",
+    name: { en: "Palghar", mr: "पालघर" },
+    address: {
+      en: "THE THANE DISTRICT CENTRAL CO-OP BANK LTD. KACHERI RD NEAR BHAWANI HARDWEAR AT POST/TAL/DIST/PALGHAR. Pin Code-401404.",
+      mr: "द ठाणे डिस्ट्रिक्ट सेंट्रल को-ऑप. बँक लि., कचेरी रोड, भवानी हार्डवेअरजवळ, मु. पो./ता./जि. पालघर. पिन कोड-४०१४०४.",
+    },
     latitude: 19.6962355,
     longitude: 72.7702681,
     googleMapsUrl:
@@ -44,9 +52,11 @@ export const demoAtms = [
 export const demoBranches = [
   {
     id: 1,
-    name: "Vasai Road",
-    address:
-      "Shop no 5,6, Kuber Apartment, Ambadi Road,Vasai Rd. Tal-Vasai,Dist.Thane. Pin Code-401 202.",
+    name: { en: "Vasai Road", mr: "वसई रोड" },
+    address: {
+      en: "Shop no 5,6, Kuber Apartment, Ambadi Road,Vasai Rd. Tal-Vasai,Dist.Thane. Pin Code-401 202.",
+      mr: "दुकान क्र. ५, ६, कुबेर अपार्टमेंट, आंबाडी रोड, वसई रोड, ता. वसई, जि. ठाणे. पिन कोड-४०१ २०२.",
+    },
     phone: "8065485003",
     ifsc: "TDCB0000003",
     branchCode: "0003",
@@ -57,9 +67,11 @@ export const demoBranches = [
   },
   {
     id: 2,
-    name: "Naigaon",
-    address:
-      "1st Floor, Om Guru Prasad Bldg. At Post -Naigaon, Tal-Vasai,Dist-Thane. Pin Code-401 207.",
+    name: { en: "Naigaon", mr: "नायगाव" },
+    address: {
+      en: "1st Floor, Om Guru Prasad Bldg. At Post -Naigaon, Tal-Vasai,Dist-Thane. Pin Code-401 207.",
+      mr: "पहिला मजला, ओम गुरुप्रसाद बिल्डिंग, मु. पो. नायगाव, ता. वसई, जि. ठाणे. पिन कोड-४०१ २०७.",
+    },
     phone: "8065485005",
     ifsc: "TDCB0000005",
     branchCode: "0005",
@@ -70,9 +82,11 @@ export const demoBranches = [
   },
   {
     id: 3,
-    name: "Nalasopara",
-    address:
-      "Om laxmi Chember, Tulinj, Nalasopara East, Tal.Vasai,Dist.Thane. Pin Code-401 203.",
+    name: { en: "Nalasopara", mr: "नालासोपारा" },
+    address: {
+      en: "Om laxmi Chember, Tulinj, Nalasopara East, Tal.Vasai,Dist.Thane. Pin Code-401 203.",
+      mr: "ओम लक्ष्मी चेंबर, तुळींज, नालासोपारा पूर्व, ता. वसई, जि. ठाणे. पिन कोड-४०१ २०३.",
+    },
     phone: "8065485008",
     ifsc: "TDCB0000008",
     branchCode: "0008",
@@ -83,9 +97,11 @@ export const demoBranches = [
   },
   {
     id: 4,
-    name: "Vajreshwari",
-    address:
-      "Meman Building, Airtel Tower Tal.Bhiwandi, Dist.Thane. Pin Code-401 204.",
+    name: { en: "Vajreshwari", mr: "वज्रेश्वरी" },
+    address: {
+      en: "Meman Building, Airtel Tower Tal.Bhiwandi, Dist.Thane. Pin Code-401 204.",
+      mr: "मेमन बिल्डिंग, एअरटेल टॉवर, ता. भिवंडी, जि. ठाणे. पिन कोड-४०१ २०४.",
+    },
     phone: "8065485014",
     ifsc: "TDCB0000014",
     branchCode: "0014",

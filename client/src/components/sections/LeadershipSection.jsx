@@ -15,7 +15,7 @@ function LeadershipSection() {
     heading: text("home.leadership.heading", builtIn.heading),
     description: text("home.leadership.description", builtIn.description),
     officials: leaders
-      ? leaders.map((leader) => ({ name: leader.name, designation: pickText(leader.designation, language), image: leader.photo }))
+      ? leaders.map((leader) => ({ name: pickText(leader.name, language), designation: pickText(leader.designation, language), image: leader.photo }))
       : builtIn.officials,
   };
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { X, Inbox, Loader2 } from "lucide-react";
+import { X, Inbox, Loader2, Eye, EyeOff } from "lucide-react";
 import { api } from "../../services/apiClient";
 import DatePicker from "./DatePicker";
 import Select from "./Select";
@@ -113,10 +113,21 @@ export function Input({ label, error, help, as = "input", children, ...props }) 
   const id = useId();
   // Dropdowns and dates use the panel's own controls instead of the browser's.
   const Tag = as === "select" ? Select : props.type === "date" ? DatePicker : as;
+  // Password boxes get an eye so the person can check what they typed.
+  const isPassword = props.type === "password";
+  const [shown, setShown] = useState(false);
+  const field = <Tag id={id} className={Tag === Select ? "w-full" : Tag === DatePicker ? undefined : isPassword ? "adm-input pr-12" : "adm-input"} aria-invalid={!!error} aria-describedby={`${id}-note`} {...props} type={isPassword && shown ? "text" : props.type}>{children}</Tag>;
   return (
     <div>
       <label className="adm-label" htmlFor={id}>{label}</label>
-      <Tag id={id} className={Tag === Select ? "w-full" : Tag === DatePicker ? undefined : "adm-input"} aria-invalid={!!error} aria-describedby={`${id}-note`} {...props}>{children}</Tag>
+      {isPassword ? (
+        <div className="relative">
+          {field}
+          <button type="button" className="adm-login-eye" onClick={() => setShown((v) => !v)} aria-label={shown ? "Hide password" : "Show password"} aria-pressed={shown}>
+            {shown ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+      ) : field}
       <div id={`${id}-note`}>
         {help && <p className="adm-help">{help}</p>}
         {error && <p className="adm-error">{error}</p>}

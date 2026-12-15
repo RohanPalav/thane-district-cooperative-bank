@@ -6,6 +6,7 @@ import { welcomeContent, leadershipContent } from "./homeContent";
 const managedElsewhere = [
   /^reachAwardsAward\d+$/,
   /^(savings|current|recurring)(Feature(?!sTab)|Eligibility(?!Introduction|Tab)|Term(?!sTab|sHeading))[A-Z]/,
+  /^(savings|current|recurring)Document\d+$/,
   /^(personal|education|vehicle|housing|gold)Loan[A-Z]/,
   /^aboutBoard(?!.*(Title|Eyebrow|Heading|Description|Designation))[A-Z]/,
   /^headOffice(Account|IndividualLoan|Purchase|CEO|DeputyCEO|Investment|Admin|Treasury|ViceChairman|Phone\d+|AnandBhoir|PrabhakarMhatre|NavnitPaste|PramodTare|SantoshMhatre|RajendraBhere)$/,

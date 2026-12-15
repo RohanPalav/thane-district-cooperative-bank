@@ -31,6 +31,11 @@
 - Only the Super Administrator receives all notifications; others receive enquiry notifications only. Popups after sign-in.
 - Added `reset:superadmin`, `db:studio` and `server/prisma/create-database.sql`.
 
+## Latest changes (documents, OTP boxes, Marathi names)
+- Documents tab on the four deposit pages and a Documents Required row on the five loan pages, English and Marathi (`translations.js`). Pages already imported before this change still show them (`client/src/utils/documentsText.js`); a fresh `npm run seed` also puts them in the admin panel.
+- Branch, ATM and leadership names and addresses are now bilingual in the admin panel. Entries stored in English only show Marathi where the website already knows the wording (`client/src/data/knownMarathi.js`).
+- Admin sign-in: one box per OTP digit; every password box has a show/hide eye.
+
 ## Known limitations
 - No SMS OTP provider.
 - Rate limits are per process.

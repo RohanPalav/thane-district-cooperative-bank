@@ -11,6 +11,7 @@ function CurrentAccount() {
   const tabs = [
     { id: "features", label: "currentFeaturesTab" },
     { id: "eligibility", label: "currentEligibilityTab" },
+    { id: "documents", label: "currentDocumentsTab" },
     { id: "terms", label: "currentTermsTab" },
   ];
 
@@ -30,6 +31,8 @@ function CurrentAccount() {
 
   const eligibility = ["currentEligibilityKyc", "currentEligibilityOperation"];
 
+  const documents = ["currentDocument1", "currentDocument2", "currentDocument3"];
+
   const terms = [
     "currentTermEmailStatements",
     "currentTermUpdateEmail",
@@ -41,14 +44,18 @@ function CurrentAccount() {
       ? features
       : activeTab === "eligibility"
         ? eligibility
-        : terms;
+        : activeTab === "documents"
+          ? documents
+          : terms;
 
   const activeHeading =
     activeTab === "features"
       ? t("currentFeaturesTab")
       : activeTab === "eligibility"
         ? t("currentEligibilityTab")
-        : t("currentTermsHeading");
+        : activeTab === "documents"
+          ? t("currentDocumentsTab")
+          : t("currentTermsHeading");
 
   const sidebarNavigation = (
     <div className="mt-8 flex w-full flex-col gap-2">
