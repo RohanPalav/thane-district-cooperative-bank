@@ -490,6 +490,20 @@ function Header() {
               alt="Deposit Insurance and Credit Guarantee Corporation"
               className="h-12 w-auto object-contain sm:h-[64px]"
             />
+
+            {/* ADMINISTRATOR LOGIN */}
+
+            <Link
+              to="/admin/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeMenus}
+              aria-label={language === "en" ? "Administrator login" : "प्रशासक लॉगिन"}
+              title={language === "en" ? "Administrator login" : "प्रशासक लॉगिन"}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E10600] text-sm font-bold leading-none text-white shadow-sm transition-transform duration-200 hover:scale-110 hover:bg-[#C40500] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E10600]"
+            >
+              A
+            </Link>
           </div>
         </div>
       </div>
